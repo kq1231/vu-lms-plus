@@ -17,6 +17,18 @@ export default defineConfig({
     description:
       'Unofficial student tool for the VU LMS. Not affiliated with Virtual University.',
     version: '0.0.1',
+    // Minimal permissions: storage for settings/skin prefs (plan §8 M7 keeps
+    // the same list). No host permissions; LMS access comes from
+    // content_scripts matches only.
+    permissions: ['storage'],
+    // dashboard.html is embedded as an iframe by the Home overlay (M5 e).
+    // Exposed to the LMS origin only; localhost added for dev builds below.
+    web_accessible_resources: [
+      {
+        resources: ['dashboard.html'],
+        matches: ['https://vulms.vu.edu.pk/*'],
+      },
+    ],
   },
   hooks: {
     // http://localhost/* (local fixtures) only in dev builds. `mode` is
@@ -26,6 +38,11 @@ export default defineConfig({
       for (const cs of manifest.content_scripts ?? []) {
         if (cs.matches?.includes('https://vulms.vu.edu.pk/*')) {
           cs.matches.push('http://localhost/*');
+        }
+      }
+      for (const war of manifest.web_accessible_resources ?? []) {
+        if (typeof war === 'object' && war.matches?.includes('https://vulms.vu.edu.pk/*')) {
+          war.matches.push('http://localhost/*');
         }
       }
     },

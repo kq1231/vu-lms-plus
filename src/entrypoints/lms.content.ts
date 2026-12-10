@@ -1,44 +1,108 @@
 /**
- * Content script for the VU LMS (and localhost fixtures in dev tests later).
- * M0 scope: nothing visual yet — only the dev-only "Capture page" button that
- * downloads the current page's HTML into fixtures/raw/.
+ * Content script for the VU LMS (M5): skin, floating button, Home overlay.
+ *
+ * - Detects the page kind (src/lms/detect.ts) and, for known read-only pages,
+ *   applies scoped skin classes on <html> (css in src/lms/skin.css, manifest-
+ *   injected). Unknown pages are never skinned.
+ * - The "Classic view" kill switch (global, persisted, default skin-on for
+ *   known pages) removes the classes with one click.
+ * - Mounts the shadow-root floating button on every LMS page and, on
+ *   Home.aspx, the dashboard overlay.
+ * - The dev-only "Capture page" action lives in src/lms/capture.ts and is
+ *   dynamically imported so production builds tree-shake it.
+ *
+ * Privacy: this script never reads password field values, never submits
+ * anything and makes no network requests in M5.
  */
 import { defineContentScript } from 'wxt/utils/define-content-script';
 
+import { detectPage, pageClassOf, type PageKind } from '@/lms/detect';
+import { mountFloatingUi } from '@/lms/floating';
+import { createHomeOverlay } from '@/lms/overlay';
+import {
+  getClassicView,
+  getTheme,
+  onClassicViewChange,
+  onThemeChange,
+  type SkinTheme,
+} from '@/settings/skin';
+
+// Manifest-level CSS: applies the moment the classes below exist.
+import '@/lms/skin.css';
+
+const SKIN_CLASS = 'vlp-skin';
+const THEME_CLASSES = { dark: 'vlp-dark', light: 'vlp-light' } as const;
+
 export default defineContentScript({
   matches: ['https://vulms.vu.edu.pk/*'],
-  runAt: 'document_idle',
+  runAt: 'document_start',
 
-  main(ctx) {
-    // Capture button is dev-only: build it only when the extension is running
-    // unpacked in development (WXT sets this via the manifest at build time).
-    if (!import.meta.env.DEV) return;
+  async main(ctx) {
+    const root = document.documentElement;
+    if (!root) return;
 
-    const btn = document.createElement('button');
-    btn.id = 'vlp-capture-btn';
-    btn.textContent = 'Capture page';
-    btn.style.cssText = [
-      'position:fixed', 'bottom:16px', 'right:16px', 'z-index:2147483647',
-      'padding:8px 14px', 'border-radius:8px', 'border:none',
-      'background:#18181b', 'color:#fafafa', 'font:600 13px system-ui',
-      'cursor:pointer', 'box-shadow:0 2px 8px rgba(0,0,0,.35)',
-    ].join(';');
+    let pageKind: PageKind = detectPage(location.pathname);
+    let classic = await getClassicView();
+    let theme: SkinTheme = await getTheme();
 
-    btn.addEventListener('click', () => {
-      const html = document.documentElement.outerHTML;
-      const url = new URL(location.href);
-      const slug = (url.pathname.replace(/[^a-z0-9]+/gi, '_') || 'page').slice(0, 60);
-      const blob = new Blob([html], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${slug}.html`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      btn.textContent = 'Saved ✓';
-      setTimeout(() => (btn.textContent = 'Capture page'), 1500);
+    function syncClasses(): void {
+      for (const cls of [...root.classList]) {
+        if (cls.startsWith('vlp-')) root.classList.remove(cls);
+      }
+      const skinOn = !classic && pageKind !== 'other';
+      if (skinOn) {
+        root.classList.add(SKIN_CLASS);
+        const pageClass = pageClassOf(pageKind);
+        if (pageClass) root.classList.add(pageClass);
+        root.classList.add(theme === 'light' ? THEME_CLASSES.light : THEME_CLASSES.dark);
+      }
+    }
+
+    // Apply as early as possible (document_start) to avoid a flash of the
+    // unskinned page.
+    syncClasses();
+
+    // Verify the pathname decision against DOM markers once the page exists.
+    // If VU changed the markup, fail safe: drop the skin for this page.
+    const verify = (): void => {
+      const verified = detectPage(location.pathname, document);
+      if (verified !== pageKind) {
+        console.warn(
+          `[vlp] expected a ${pageKind} page at ${location.pathname} but its DOM markers are missing; skin disabled (Classic view for this page).`,
+        );
+        pageKind = verified;
+        syncClasses();
+      }
+    };
+
+    const unClassic = onClassicViewChange((value) => {
+      classic = value;
+      syncClasses();
+    });
+    const unTheme = onThemeChange((value) => {
+      theme = value;
+      syncClasses();
+    });
+    ctx.onInvalidated(() => {
+      unClassic();
+      unTheme();
+      syncClasses(); // leave the page exactly as we found it
     });
 
-    document.documentElement.appendChild(btn);
-    ctx.onInvalidated(() => btn.remove());
+    document.addEventListener('DOMContentLoaded', verify, { once: true });
+
+    // Floating button (all pages) + Home overlay (Home.aspx only), after body.
+    const mountUi = async (): Promise<void> => {
+      const overlay = pageKind === 'home' ? await createHomeOverlay(ctx) : null;
+      await mountFloatingUi(ctx, {
+        allowOverlay: pageKind === 'home',
+        openOverlay: () => overlay?.open(),
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => void mountUi(), { once: true });
+    } else {
+      void mountUi();
+    }
   },
 });
