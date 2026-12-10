@@ -8,12 +8,13 @@
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
+    "build:dev": "wxt build --mode development",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "check:fixtures": "node scripts/check-fixtures.mjs",
-    "test:ui": "npm run build && playwright test",
+    "test:ui": "npm run build && npm run build:dev && playwright test",
     "test:ui:only": "playwright test"
   },
   "devDependencies": {
@@ -43,6 +44,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "dexie": "^4.4.7",
+    "linkedom": "^0.18.15",
     "lucide-react": "^1.89.0",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.8.4",

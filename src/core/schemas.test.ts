@@ -13,10 +13,11 @@ const sampleItem = {
   courseCode: 'CS201',
   type: 'quiz',
   title: 'Quiz 2',
+  normalizedTitle: 'quiz 2',
   dueDate: '2026-12-15',
   status: 'todo',
   source: 'lms',
-  dateHistory: ['2026-12-12'],
+  dateHistory: [{ from: '2026-12-12', to: '2026-12-15', changedAt: '2026-12-10' }],
   firstSeen: '2026-12-01',
   lastSeen: '2026-12-10',
 };
