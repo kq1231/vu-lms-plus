@@ -103,7 +103,7 @@ export const AnnouncementSchema = z.object({
   title: z.string().min(1),
   postedDate: z.string(),
   body: z.string(),
-  /** SHA-256 of title+body; dedupe key across syncs. */
+  /** Content hash of title+body (see core/hash.ts); dedupe key across syncs. */
   hash: z.string().min(1),
   state: AnnouncementStateSchema,
   summary: z.string().optional(),

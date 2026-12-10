@@ -8,10 +8,11 @@ Milestone status tracker. Executor: SLLM (GLM 5.3 Flash in Z Code). Plan owner: 
 |-----|-----------------------------|----------|
 | M0  | Spike and fixtures          | done |
 | M1  | Foundation                  | done |
-| M2  | Parsers, data, planner      | not started |
+| M2  | Parsers, data, planner      | done |
 | M3  | Sync engine                 | not started |
 | M4  | Dashboard                   | not started |
 | M5  | Skin and overlay            | done |
+| M5.5| Pure shadcn UI               | next — not started |
 | M6  | Announcements with AI       | not started |
 | M7  | Cross-browser release prep  | not started |
 
@@ -55,6 +56,19 @@ Then create `fixtures/.private-terms.txt` (gitignored) with your name and studen
 - `npm run check:fixtures` scans `fixtures/` (skips `raw/` and the terms file) for: email-like strings, VU-style student IDs, long `__VIEWSTATE`-family values, and any term from `fixtures/.private-terms.txt`.
 - Wired as a git `pre-commit` hook (`.git/hooks/pre-commit`, local only — run `git config core.hooksPath` untouched; if you clone fresh, re-create it from the copy in `scripts/pre-commit.sh`).
 
+## M2 — Parsers, data, planner (done 2026-12-10)
+
+- [x] M2.1 Fixtures guard fix: `check:fixtures` flags hidden-field VALUES only (tag-level `<input>` scan + JSON-quoted values); `sanitize.mjs` keeps `__`-prefixed names verbatim; `fixtures/sanitized/` regenerated and re-verified clean of IDs/names/emails.
+- [x] M2.2 Parsers in `src/core/parsers/` against the real fixtures (zod-validated, discriminated ok/empty/login-required/unrecognised results, never throw): home (courses + every per-course postback incl. the real `ibtnnnouncements_11`), quizzes, assignments, gdb, courseHome (accordion AND index layouts), announcements (static headers + page-method `{d: html}` → plain text), login/unrecognised detection. DOM access only via `src/core/dom.ts` (linkedom; parsers take a structural `PDocument` so M3 can pass a browser document).
+- [x] M2.3 Sync rules (§4.3) in `src/core/sync/rules.ts`: upsert by (course, type, normalizedTitle); dates/marks/result refreshed every sync; DATE CHANGED old→new appended to dateHistory with no duplicates; done→pending blocked with a report; assignments get firstSeen=now; missing course pages never wipe data; announcement upserts by content hash.
+- [x] M2.4 Categorize in `src/core/categorize/`: Overdue/Today/Tomorrow/This week/Later buckets (Mon–Sun weeks), urgency (today/overdue red, tomorrow amber, within-24h highlight), the 24h toolbar-badge count, archive rules (submitted+past, closed beyond 3-day grace, open never archived), Do/Attend/Exams/Know.
+- [x] M2.5 Planner in `src/core/planner/`: pacing defaults + weekly spread (3/week standard, labs 1/week, short-video 5,5,4-style round-up with daily cap + spillover), catch-up allocation (max 1/subject/day, study days, frozen days passed in), detection proposal with reason, student overrides that survive re-sync (pacingBase + notices on LMS drift, reset-to-detected), semester projection (on track/behind/approximate in plain words, needed-per-week).
+- [x] M2.6 Schemas extended (DateChange, normalizedTitle, Course pacing fields, Announcement importance enum, Settings.semesterEnd); dates extended (parseLmsDateTime keeps LMS times, no-time = local end-of-day; local ISO round trip; startOfWeek/weekNumber).
+
+Verification (2026-12-10): `npm test` 104/104 (13 M1 + 91 M2); `npm run compile` clean; `npm run build` OK; `npm run build:firefox` OK; `npm run check:fixtures` passes; prod manifests (chrome + firefox) list only `https://vulms.vu.edu.pk/*`; `fixtures/raw/` untouched and never staged; sanitized fixtures grepped clean for student IDs, reg numbers, names, emails.
+
+Known limits (honest): courseHome cannot tell which lectures are *released* (all 16 weeks are in the DOM); it reports per-week lesson counts, watched flags and the "(Current)" week (`weeksReleased`) — release counts must come from Home's current-lesson number or stay approximate. Home's `lblCurrentLessonNo` semantics are ambiguous from captures (CS101: watched+1; CS201: 26 with 0 watched marks) — parsed and reported as-is. GDB result value span was never rendered in the capture → parsed as absent.
+
 ## M5 — Skin and overlay (done 2026-12-10)
 
 - [x] M5.1 Skin foundation: page detection (`src/lms/detect.ts`, pathname + DOM markers, fail-safe downgrade to "other"), scoped CSS (`src/lms/skin.css`, every rule under `html.vlp-skin.<page>`, same zinc/indigo tokens as the dashboard, dark default + light following the theme setting), injected via manifest `content_scripts.css`.
@@ -69,11 +83,15 @@ Verification (2026-12-10): `npm test` 49/49; `npm run compile` clean; `npm run b
 
 ## Latest milestone report
 
-MILESTONE: M5  STATUS: done
-DONE: M5.1 skin foundation (detection + scoped CSS + kill switch); M5.2 classic view setting (zod, persisted); M5.3 login restyle (real form untouched); M5.4 shared theme + theme-only policy; M5.5 floating shadow-root panel (dashboard/classic/sync stub/dev capture); M5.6 Home overlay (iframe + classic switch, harmless fallback); M5.7 fixture server + 7 Playwright skin tests + 5 screenshots
-VERIFIED: test 49/49 | compile clean | build ok | build:firefox ok | test:ui 10/10 | check:fixtures ok | prod manifest vulms-only + storage-only permission
-UNVERIFIED: live login page styling (fixtures carry no LMS CSS; Metronic overrides need Abu's live check), Home overlay iframe on the real origin, sync button (M3 engine not built — message contract only)
-NEXT: M6 — announcements with AI (or M3 sync engine, per Abu's call)
+MILESTONE: M2  STATUS: done
+DONE: M2.1 fixtures guard VALUE-only fix + clean regeneration; M2.2 parsers (home/quizzes/assignments/gdb/courseHome/announcements + login & unrecognised detectors) tested against the sanitized fixtures; M2.3 sync rules (§4.3 upsert, dateHistory, done→pending block, firstSeen, no-wipe); M2.4 categorize (buckets, urgency, 24h badge, archive, Do/Attend/Exams/Know); M2.5 planner (pacing, spread, catch-up with frozen days, detection proposal, overrides with drift notices, semester projection); M2.6 schema/date extensions
+VERIFIED: test 104/104 | compile clean | build ok (chrome) | build:firefox ok | check:fixtures ok | prod manifests vulms-only | fixtures/raw untouched & unstaged
+UNVERIFIED: live-site parse behaviour beyond the captured pages (quiz attempt page, GDB detail, assignment submit page, Load More announcements, exam pages — none captured); lblCurrentLessonNo semantics
+NEXT: M3 — sync engine (parsers + rules are ready to wire into approach A)
+
+Previous (M5): skin foundation, classic-view kill switch, login restyle, shared theme, floating panel, Home overlay, fixture server + 7 Playwright skin tests. VERIFIED: test 49/49, test:ui 10/10, prod manifest vulms-only. UNVERIFIED live: login styling details, overlay iframe on the real origin, sync button (M3 pending).
+
+Previous (M1): M1.1–M1.7 done — dashboard shell, tokens, Dexie, settings store, Playwright smoke (3).
 
 Previous (M1): M1.1–M1.7 done — dashboard shell, tokens, Dexie, settings store, Playwright smoke (3).
 DONE: M1.1 React+Tailwind v4+shadcn foundations & tokens; M1.2 core zod schemas + date helpers (13 vitest tests); M1.3 Dexie DB (courses/items/announcements) + typed repos; M1.4 dashboard (sidebar + hash router + 7 empty-state views); M1.5 popup stub; M1.6 zod-validated browser.storage.local settings store; M1.7 Playwright smoke tests (3)
