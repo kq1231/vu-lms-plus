@@ -1,0 +1,103 @@
+/*
+ * Styles for the floating "VU LMS Plus" button + menu panel.
+ * Rendered inside a shadow root, so LMS CSS cannot leak in; this file is
+ * imported as a raw string (?inline) and injected as a <style> tag there.
+ */
+
+.vlp-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  font-family:
+    "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+.vlp-fab {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #18181b;
+  color: #fafafa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+  display: block;
+}
+
+.vlp-fab:hover {
+  background: #27272a;
+}
+
+.vlp-panel {
+  position: absolute;
+  right: 0;
+  bottom: 48px;
+  width: 232px;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  padding: 6px;
+  display: none;
+}
+
+.vlp-panel.vlp-open {
+  display: block;
+}
+
+.vlp-title {
+  font-size: 11px;
+  color: #a1a1aa;
+  padding: 6px 10px 4px;
+  letter-spacing: 0.04em;
+}
+
+.vlp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #e4e4e7;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vlp-item:hover {
+  background: #27272a;
+}
+
+.vlp-item .vlp-state {
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.vlp-item .vlp-state.vlp-on {
+  color: #818cf8;
+}
+
+.vlp-item:disabled {
+  cursor: default;
+  color: #71717a;
+}
+
+.vlp-item:disabled:hover {
+  background: transparent;
+}
+
+.vlp-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgb(255 255 255 / 0.1);
+}
