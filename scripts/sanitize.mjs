@@ -30,12 +30,8 @@ const HIDDEN_INPUT_TAG_RE = /<input\b[^>]*>/gi;
 const NAME_ATTR_RE = /\bname\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i;
 const VALUE_ATTR_RE = /\bvalue\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i;
 
-// The fixtures guard (check-fixtures.mjs) flags any line containing a __-field name
-// next to a 12+ char run — including the name attribute itself. Entity-encode the
-// leading underscores: browsers decode attributes, so the parsed DOM is unchanged.
-function encodeUnderscores(value) {
-  return value.replace(/^__/, '&#95;&#95;');
-}
+// Names/ids are kept verbatim (the M2 fixtures guard only flags hidden-field
+// VALUES now, so no entity-encoding of "__" is needed).
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const VU_ID_RE = /\b(?:BC|BI|BS|BA|MC|MI|MB|MT|BP|BT)[A-Z]?\d{9,12}\b/gi;
 const REGNO_RE = /\b\d{3}-VU-\d{6}\b/gi;
@@ -47,18 +43,12 @@ function escapeRegExp(s) {
 function sanitizeHtml(html) {
   let hiddenFields = 0;
 
-  // 1. Blank hidden-field values, keep the fields. Also entity-encode the
-  //    leading "__" of their name/id attributes (see encodeUnderscores).
+  // 1. Blank hidden-field values, keep the fields (names/ids verbatim).
   html = html.replace(HIDDEN_INPUT_TAG_RE, (tag) => {
     const m = tag.match(NAME_ATTR_RE);
     const name = m?.[2] ?? m?.[3] ?? m?.[4] ?? '';
     if (!name.startsWith('__')) return tag;
     hiddenFields++;
-    tag = tag.replace(NAME_ATTR_RE, (whole, _q, dq, sq, uq) => {
-      const raw = dq ?? sq ?? uq;
-      return `name="${encodeUnderscores(raw)}"`;
-    });
-    tag = tag.replace(/\bid\s*=\s*"(__)/i, 'id="&#95;&#95;');
     if (/value\s*=/i.test(tag)) {
       tag = tag.replace(VALUE_ATTR_RE, () => 'value="SANITIZED"');
     } else {

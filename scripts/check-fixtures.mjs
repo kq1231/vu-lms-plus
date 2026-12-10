@@ -18,6 +18,15 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const STUDENT_ID_RE = /\b(?:BC|BI|BS|BA|MC|MI|MB|MT|BP|BT)[A-Z]?\d{9,12}\b/;
 const HIDDEN_FIELD_RE =
   /__VIEWSTATE(?:GENERATOR)?|__EVENTVALIDATION|__EVENTTARGET|__EVENTARGUMENT|__PREVIOUSPAGE/i;
+// Hidden <input> tags are judged by VALUE (fixed in M2: flagging the NAMES
+// like name="__EVENTVALIDATION" was a false positive — the sanitizer keeps
+// names verbatim and blanks values to "SANITIZED").
+const INPUT_TAG_RE = /<input\b[^>]*>/gi;
+const INPUT_NAME_RE = /\bname\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i;
+const INPUT_VALUE_RE = /\bvalue\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i;
+const SANITIZED_PLACEHOLDER = 'SANITIZED';
+// JSON/JS leaks of the hidden-field family: "__VIEWSTATE": "<long value>".
+const JSON_HIDDEN_VALUE_RE = /(?:__VIEWSTATE(?:GENERATOR)?|__EVENTVALIDATION|__PREVIOUSPAGE)"?\s*:\s*"([A-Za-z0-9+/=_-]{12,})"/i;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -51,13 +60,28 @@ for (const file of walk(root)) {
   const content = readFileSync(file, 'utf8');
   const lines = content.split(/\r?\n/);
 
+  const lineOf = (index) => content.slice(0, index).split('\n').length;
+
+  // 1. Hidden-field VALUES: inspect each <input> tag's value attribute.
+  for (const match of content.matchAll(INPUT_TAG_RE)) {
+    const tag = match[0];
+    const name = tag.match(INPUT_NAME_RE);
+    const fieldName = name?.[2] ?? name?.[3] ?? name?.[4] ?? '';
+    if (!fieldName.startsWith('__')) continue;
+    const value = tag.match(INPUT_VALUE_RE);
+    const raw = value?.[2] ?? value?.[3] ?? value?.[4] ?? '';
+    if (raw.length > 12 && raw !== SANITIZED_PLACEHOLDER)
+      findings.push(`${rel}:${lineOf(match.index)}: unsanitized hidden-field value "${fieldName}"`);
+  }
+
+  // 2. Hidden-field values quoted in JSON summaries.
   lines.forEach((line, i) => {
     const at = `${rel}:${i + 1}`;
     if (EMAIL_RE.test(line)) findings.push(`${at}: email-like string`);
     const id = line.match(STUDENT_ID_RE);
     if (id) findings.push(`${at}: student-ID-like string "${id[0]}"`);
-    if (HIDDEN_FIELD_RE.test(line) && /=\s*["']?[A-Za-z0-9+/=_-]{12,}/.test(line))
-      findings.push(`${at}: long hidden-field value (__VIEWSTATE family)`);
+    const jsonLeak = line.match(JSON_HIDDEN_VALUE_RE);
+    if (jsonLeak) findings.push(`${at}: long hidden-field value (__VIEWSTATE family)`);
     for (const t of terms) {
       if (line.includes(t)) findings.push(`${at}: private term from .private-terms.txt`);
     }
