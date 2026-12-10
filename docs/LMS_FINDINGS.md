@@ -193,3 +193,35 @@ no SPA framework; the only observed AJAX is the announcement page method.
   turns out to need a postback. **M0.4 live testing is still required** before any of
   this is treated as fact: test (1) direct GET of QuizList.aspx from a content script,
   (2) the announcement page-method fetch, (3) one simulated postback (A) vs iframe (B).
+
+## 6. M0.4 live sync test (2026-12-10, VERIFIED on Abu's logged-in session)
+
+Run from the page context of `Home.aspx` (same thing a content script can do). Evidence kept
+locally in `fixtures/raw/m04-*.html` (gitignored). Home carried 8 course rows.
+
+| # | Test | Result |
+|---|------|--------|
+| T1 | Plain `GET /Quiz/QuizList.aspx` | **FAILS**: 200 but redirected to `/Home.aspx` (159 KB of Home, no quiz tiles). |
+| T3 | Hidden iframe → `/Quiz/QuizList.aspx` | **Framing is NOT blocked** (iframe readable), but the server redirected it to Home. No X-Frame-Options problem. |
+| T4 | **A**: POST to `Home.aspx` with all hidden inputs + `btn.name + '.x'/'.y'` | **WORKS**: 200, final URL `/Quiz/QuizList.aspx`, real quiz page. |
+| T5 | Several postbacks in a row, ~400 ms apart, different courses | **WORKS**: Assignments (`/Assignments/StudentAssignmentListView.aspx`), GDB (`/GDB/Default.aspx`), Quizzes. Page stayed logged in. |
+| T6 | Course home (an `<a href="javascript:__doPostBack(...)">`, not an image button) | **WORKS** by posting `__EVENTTARGET=<name>&__EVENTARGUMENT=` instead of `.x/.y` (1.88 MB CourseHome). |
+| T2 | Announcements: postback with `ibtnnnouncements_11`, then the page method | **WORKS**: list has 10 accordion headers with itemIds; `LoadAnnouncementDetailsWebMethod` returned `{d: html}` for each. |
+
+### Decision: sync approach = A (headless postback), announcements via the page method
+
+- Section 5's "plain GET works for listing pages" guess was **wrong** and is withdrawn.
+- Every hidden input of the Home form is copied as-is (no ViewState reconstruction needed),
+  because the POST goes to the same URL the form came from.
+- The session is **per-page-state**: a plain GET of a listing page is redirected to Home.
+  Sync must therefore always start from a fresh `GET Home.aspx`.
+- Course home is large (~1.9 MB for the accordion course): fetch it less often than lists.
+
+### Still unverified
+
+- Whether repeated postbacks from one Home snapshot keep working after many courses in a
+  row (tested 5 sequential), and whether the hidden inputs expire mid-sync (session timeout).
+- "Load More" on announcements (older than the first 10) — not tested.
+- Behaviour when the session has expired (expect a redirect to `LMS_LP.aspx`), to be
+  confirmed in M3.
+- Approach C (background tab) was not needed and not tested.

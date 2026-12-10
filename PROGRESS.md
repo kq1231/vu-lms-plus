@@ -6,7 +6,7 @@ Milestone status tracker. Executor: SLLM (GLM 5.3 Flash in Z Code). Plan owner: 
 
 | M   | Name                        | Status   |
 |-----|-----------------------------|----------|
-| M0  | Spike and fixtures          | in progress |
+| M0  | Spike and fixtures          | done |
 | M1  | Foundation                  | done |
 | M2  | Parsers, data, planner      | not started |
 | M3  | Sync engine                 | not started |
@@ -32,8 +32,8 @@ Verification (2026-12-10): `npm run build` OK; `npm run build:firefox` OK; `npm 
 - [x] M0.1 Scaffold minimal WXT project; content script for `https://vulms.vu.edu.pk/*`; dev-only Capture page button.
 - [x] M0.2 Abu captures one of each: Home, Quiz list, Assignment list, GDB list, Course home (normal + accordion), Announcements (before/after expanding) → `fixtures/raw/`. (Done 2026-12-10: 45 DOM snapshots + 51 API records; quiz attempt, GDB detail, assignment submit, exam pages still missing — see LMS_FINDINGS §4.)
 - [x] M0.3 Sanitize script: strip name/ID, emails, `__VIEWSTATE`, `__EVENTVALIDATION`, session values → `fixtures/`. (`scripts/sanitize.mjs` → `fixtures/sanitized/`, `npm run check:fixtures` passes.)
-- [ ] M0.4 Test sync approaches A/B/C on live session; also test direct fetch of QuizList.aspx. (Still needs Abu's live session.)
-- [x] M0.5 `docs/LMS_FINDINGS.md`: confirmed selectors, page structure, chosen sync approach, deviations from plan §4. (Sync approach left as preliminary inference — A/B/C verdict deferred to M0.4.)
+- [x] M0.4 Test sync approaches A/B/C on live session; also test direct fetch of QuizList.aspx. (Done 2026-12-10: approach A chosen. Plain GET and iframe get redirected to Home; postback works for quizzes, assignments, GDB, course home and announcements. See LMS_FINDINGS §6.)
+- [x] M0.5 `docs/LMS_FINDINGS.md`: confirmed selectors, page structure, chosen sync approach, deviations from plan §4. (Sync approach decided in M0.4, see LMS_FINDINGS §6.)
 
 ### M0.2 capture checklist (for Abu)
 
@@ -60,6 +60,6 @@ Then create `fixtures/.private-terms.txt` (gitignored) with your name and studen
 MILESTONE: M1  STATUS: done
 DONE: M1.1 React+Tailwind v4+shadcn foundations & tokens; M1.2 core zod schemas + date helpers (13 vitest tests); M1.3 Dexie DB (courses/items/announcements) + typed repos; M1.4 dashboard (sidebar + hash router + 7 empty-state views); M1.5 popup stub; M1.6 zod-validated browser.storage.local settings store; M1.7 Playwright smoke tests (3)
 VERIFIED: build / build:firefox / compile (strict) / test (13) / test:ui (3) / check:fixtures all pass; prod manifest vulms-only, dev build (.output/chrome-mv3-dev) adds http://localhost/*; git clean
-NEXT: M2 — parsers for captured pages into Course/Item/Announcement; M0.4 still awaits Abu's live session (A/B/C sync test)
+NEXT: M2 — parsers for captured pages into Course/Item/Announcement; M0 is complete
 
-Previous (M0): M0.1-M0.3 + M0.5 done; M0.4 open. Key open item: announcements page-method fetch POST /Announcements/AnnouncementsList.aspx/LoadAnnouncementDetailsWebMethod {itemId} -> {d: html} may replace postback-click announcement fetching entirely.
+Previous (M0): M0.1-M0.5 all done. Key finding: announcements page-method fetch POST /Announcements/AnnouncementsList.aspx/LoadAnnouncementDetailsWebMethod {itemId} -> {d: html} may replace postback-click announcement fetching entirely.
