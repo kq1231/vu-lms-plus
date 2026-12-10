@@ -25,7 +25,7 @@ Milestone status tracker. Executor: SLLM (GLM 5.3 Flash in Z Code). Plan owner: 
 
 ### M0.2 capture checklist (for Abu)
 
-Load the extension unpacked from `.output/chrome-mv3` (after `npm run build` — the button only shows in dev builds, so use `npm run dev` instead), log in to the LMS, and on each page below click **Capture page** (bottom-right button):
+`npm run dev` uses a persistent Chrome profile (`.wxt/chrome-dev-profile/`, gitignored) so you stay logged in between runs. The **Capture page** button (bottom-right) is dev-only. On the announcements page: after expanding an announcement, **wait about 3 seconds** for the body to load asynchronously before clicking Capture. Save downloads into `fixtures/raw/`:
 
 1. Home.aspx
 2. Quiz list page (any course)
@@ -36,7 +36,12 @@ Load the extension unpacked from `.output/chrome-mv3` (after `npm run build` —
 7. Announcements list — before expanding an announcement
 8. Announcements list — after expanding (body loaded)
 
-Save the downloaded files into `fixtures/raw/`.
+Then create `fixtures/.private-terms.txt` (gitignored) with your name and student ID, one per line — the pre-commit guard uses it.
+
+### Private-data guard (M0.1 fix round)
+
+- `npm run check:fixtures` scans `fixtures/` (skips `raw/` and the terms file) for: email-like strings, VU-style student IDs, long `__VIEWSTATE`-family values, and any term from `fixtures/.private-terms.txt`.
+- Wired as a git `pre-commit` hook (`.git/hooks/pre-commit`, local only — run `git config core.hooksPath` untouched; if you clone fresh, re-create it from the copy in `scripts/pre-commit.sh`).
 
 ## Latest milestone report
 

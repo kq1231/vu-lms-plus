@@ -3,5 +3,7 @@ node_modules/
 .wxt/
 stats.html
 
-# Raw captures contain personal data; only sanitized fixtures are committed.
+# Raw captures and private terms contain personal data; only sanitized
+# fixtures are committed.
 fixtures/raw/
+fixtures/.private-terms.txt

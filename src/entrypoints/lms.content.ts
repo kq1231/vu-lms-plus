@@ -6,7 +6,7 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 
 export default defineContentScript({
-  matches: ['https://vulms.vu.edu.pk/*', 'http://localhost/*'],
+  matches: ['https://vulms.vu.edu.pk/*'],
   runAt: 'document_idle',
 
   main(ctx) {
