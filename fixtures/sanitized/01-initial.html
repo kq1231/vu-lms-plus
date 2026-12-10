@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en"><head>
+        <meta charset="utf-8">
+        <title>Learning Management System - Virtual University of Pakistan
+        </title>
+        
+        <meta name="description" content="Latest updates and statistic charts">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        
+        
+        
+        <link rel="shortcut icon" href="favicon.ico">
+        
+         
+        
+        
+                
+    </head>
+    
+    
+
+    <body class="m--skin- m-header--fixed m-header--fixed-mobile m-aside-left--enabled m-aside-left--skin-dark m-aside-left--offcanvas m-footer--push m-aside--offcanvas-default lp-q150">
+        
+        <div id="maincontainer" class="m-grid m-grid--hor m-grid--root m-page ContainerHeight">
+            <div class="m-grid__item m-grid__item--fluid m-grid m-grid--ver-desktop m-grid--desktop m-grid--tablet-and-mobile m-grid--hor-tablet-and-mobile m-login m-login--1 m-login--signin" id="m_login">
+                <div class="m-grid__item m-grid__item--order-tablet-and-mobile-2 m-login__aside pt-s-0  ">
+                    <div class="m-stack m-stack--hor m-stack--desktop">
+                        <form method="post" action="./" id="ctl00">
+<div class="aspNetHidden">
+<input type="hidden" name="&#95;&#95;VIEWSTATE" id="&#95;&#95;VIEWSTATE" value="SANITIZED">
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="&#95;&#95;VIEWSTATEGENERATOR" id="&#95;&#95;VIEWSTATEGENERATOR" value="SANITIZED">
+	<input type="hidden" name="&#95;&#95;EVENTVALIDATION" id="&#95;&#95;EVENTVALIDATION" value="SANITIZED">
+</div>
+                            
+                            <div id="imgModal" class="modal-overlay" style="display:none;" data-show="1">
+                                <div class="modal-content-container">
+                                    <button type="button" class="modal-close-btn" id="btnCloseModal">×</button>
+                                    <img src="images/PopupAds/Quaid150/NewQuotes/Quote%203.jpeg" id="popupImg" alt="Announcement">
+                                </div>
+                            </div>
+
+
+                            <div class="m-stack__item m-stack__item--fluid">
+                                <div class="m-login__wrapper" style="padding-top: 10%;">
+                                    <div class="m-login__logo">
+                                        <a href="#">
+                                            <img src="App_Themes/Default/Images/logos/Logo-New.png">
+                                        </a>
+                                    </div>
+                                    <div id="divQuaid150Brand" class="lp-q150-brand">
+                                        <div class="lp-q150-brand__org">Virtual University of Pakistan</div>
+                                        <div class="lp-q150-brand__title"><span>Learning Management System</span></div>
+                                    </div>
+                                    <div class="m-login__signin has-danger">
+                                        <div id="divError" class="m-alert m-alert--outline alert alert-danger alert-dismissible" role="alert" style="display: none">
+                                            <div class="row">
+                                                <div class="m--padding-right-30">
+                                                    <span id="lblError">Incorrect username or
+                                                        password. Please try again.</span>
+                                                </div>
+                                                <div>
+                                                    <button id="ClosePanel" type="button" class="close" data-dismiss="alert" aria-label="Close" onclick="Close()"></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="m-login__form m-form">
+                                            <div class="form-group">
+                                                <input name="txtStudentID" maxlength="12" id="txtStudentID" class="form-control m-input " type="text" placeholder="Student ID" autocomplete="off" value="bc[num]">
+                                                <div id="lblValidStudentID" class="form-control-feedback" style="display: none">Enter Student ID</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="input-group" id="show_hide_password">
+                                                    <input name="txtPassword" type="password" id="txtPassword" class="form-control m-input " maxlength="15" placeholder="Password">
+                                                    <div class="input-group-addon m--margin-top-10 ">
+                                                        <a href="#" class=" m-reset ">
+                                                            <i class="reset fa fa-eye border-0 " style="font-size: 20px;" aria-hidden="true"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div id="lblValidPassword" class="form-control-feedback" style="display: none">
+                                                    Enter Password
+                                                </div>
+
+                                                <div id="lblInvalidIp" class="form-control-feedback" style="display: none">
+                                                    Demo account can only be used from university premises and
+                                                    authorized locations.
+                                                </div>
+
+                                                <div class="input-group m--margin-top-20 row " style="margin-right: 2px !important; margin-left: 0px;">
+                                                    <div class="m--align-left col-xs-12 col-sm-8 col-md-7 col-lg-6 col-xl-6 pl-0">
+                                                        <a id="hpForgotPassword" class="m-link" href="ForgotPassword/ForgotPassword.aspx" target="_self">
+                                                            <span style="white-space: nowrap;">Forgot Password ?</span>
+                                                        </a>
+                                                        
+                                                    </div>
+                                                    <div class="col-xs-12 col-sm-4 col-md-5 col-lg-6 col-xl-6 pr-0 custom_alignment">
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="m-login__form-action mt-4 mb-4">
+                                                <input type="submit" name="ibtnLogin" value="Sign In" onclick="return ValidateFields();" id="ibtnLogin" class="btn btn-primary m-btn m-btn--pill m-btn--custom m-btn--air">
+                                            </div>
+                                        </div>
+                                        <div class="text-left m--margin-top-60 custom-top-margin">
+                                        </div>
+                                        <div id="divQuaid150QuickLinksTitle" class="lp-q150-section-title"><span>Quick Links</span></div>
+                                        
+                                        <div class="lp-q150-quicklinks">
+                                        <div id="divDatesheet" class="text-left m--margin-top-20 custom-top-margin">
+                                            <a href="https://datesheet.vu.edu.pk/" target="_blank" class="m-link" style="color:red;">
+                                                <i class="fa fa-calendar"></i>
+                                                <span class="blink_me">Check Your Datesheet</span>
+                                            </a>
+                                        </div>
+                                        
+                                    <div class="text-left m--margin-top-20 custom-top-margin">
+                                        <a href="/NoticeBoard/NoticeBoard2.aspx" target="_self" class="m-link">
+                                            <i class="fa fa-bell"></i>
+                                            Notice Board
+                                        </a>
+                                        <span id="lblNoticeBoardCount" class="m-badge m-badge--danger" style="min-height: 15px; line-height: 15px; min-width: 15px; vertical-align: top;">1</span>
+                                    </div>
+                                    <div class="text-left m--margin-top-20">
+                                        <a class="m-link" href="http://handbook.vu.edu.pk" target="_blank">
+                                            <i class="fa fa-book"></i>
+                                            Student Hand Book
+                                        </a>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" value="0cAFcWeA733cEswi0pbtjplIf98ZdpRBT3BiYq5BcP5N8oT74_QYxkGYtkTtRd-z0MjRgjlopTSRRjnsAcpsxSUVQs_tEQxMPNEEk9JYeCZbUbdc9EeZApf7QbEBQaZxKLnInXD0J6_Z7YW27PrsOFxv8dpNQbC3lPLKKsc2x0J6ivgAKp_d09wKi4bc4kxrb8eiGBOQ4oQy0jsqUrluMrIFfsdBtI1GV_P-WC5ikwi4pQT30FdqjNNDYStdc1vL84Z_aIrFeDvHX3mWLttdy2PIRBRfXTxkgrsqZwf5N175FA4vPnSYhjT-SzmsSgaquGWuNdYw_uw1TOoLRAzOw4yanRcRNYI6d2odmxdrGlyLz4rFutQd56zNWfbSiJAsPVWJpYl1JUN7bbRPB9oSChLwdJ_PeZdztl3c2WIx2I1JlxfuZG_SmM-P-cpux0a_j8tUsRrRB57G-NKjFpCTTWtlTK_c-6MmwbLQAefe1UWZ97ple0-vo9_CudrWLsjnHwOMb_wrctWEt5mOpvCGnznmeBc2E-taEOlCrTKTeOo3ejFwmzyjQfr6WIBdKXetI4AA2kNnDJLotwYjmDStwylhuRapUmnZsFwWq9s8W1yhpoZLjH5fzDMmLAsKRkJmuTmB9Pdt1os6vEDpXPQkN9aWXw5N5hXtl0p9L0lmyo2wlRUPaIZyZvTLAuA0gEjWBTePAxVgrDwWxDjW5vkq6uX6ihYKc9huqpknxj_X-pSgfCwrZLyknyer06MkiOqvUB5VNohJlDLdQZ0QVRcp70ZCfKiyNqBEaVq4NBWAhHDdXjgJIs0gngEyZBjRoSd-MO_VsXq8XrJEeSukgJpCpClfdUUYM8www4SabTyEHtkd6Wk7KPWaIaQbPOfYaE3rzOhOrdgvjj9iFdT2FpoybXIj7RNmMDiGwzZXlnRdRWD2_pQS7SuKfDS-ME7WoQx73bT8QRc5oqFycW9kSc6IM2ZhByz4Fcb3UlG7Wyslgcrq4OAnvNDbl6MhV-MAZ294BfQMgAb1KeP_1VmbKRwxu91Mam6CGppZpTpqQFG7HBDqv77FUvbtk35lC5KRR3ewvGlhNq-oRYpZP9w-iOFPnVmSh76jOmXDoODXnrpVHQs2V3stuzCyepLskVTQSxam5xZ4ic9IDBp4WWQA5xl-7pB-Qx1Ci3sh28t-FD1rElGmmOesT_1H4PSxQDWDyPxVv-MIre0c3tvyjopZ9Nw5uIlcRN9MVHRB9yKiweKiifptu4ntcpx-MtCnnMEMm6I1R6LLHtUDr6ciBvMHoWrfRwrcXY4Uo_wnhBjWBzQcXgQo7TuOKtDADjawdFBZWYmfDV5LtJ4IAhePuunrshhRKKCUDgmH5YxMWHwGiOvIe_wxZVZrzh7SsT-KhGEcvEEJ23pi6kpo0cH6WAunJc5pzdTF6XQkOnSOFPJTAa1ijPSwkYbtO9FEZG3JZMD_SI4LK0juvFWWZ26X_m-owG44HpZbDanBIprokzrty2g3F6muFE3PR7wpwLfe2LNdrWzwhInezWr-k21Kh-vbZcnRipLkOQVR2Y-gP7Sw_I7TEY75zNIKBJRQ3HFfUUIE7hb8sw0LRqxp0QG_ZtrlaRV3QdSMxRjXxeZ-ztJR7EsRb4goMzAJe-WMo5m9UlaXo0vDY2lWCecb5SVZHxBYnMtv7gAaBn6UGRlCqZWuscZdgUbGiVOF9gY7r6-8Kxqc_Kao-pEwc2HIl0A94UtupWOpv2fgpd5DgS9F4mAdw0ej9i6LKpIsMOEA1R2t-WTP5vQWLIJzp76itAJ-bo1oKBc5Qx0EKor3cSGVftWssW0YNBiJaf2ZbVfSF5H_Qus6HJuJ3plssLL705n0I2KzTbvSHigg4kDimANGyqdKjK4UY_5bOrx-bFjEZ7ToPDZyv9SdpbiHmAEykGG5LJ4U6Qmy23EUClfO-9fIDgOL4ikPbem1Uk2etZpF_B5ennugB4BMCZCKldarGOsQovQiHw7gUd9T2ZvlIa19J0aGKSE0Dt7GQm91eX7KILZHshf65L2wLkiJHnpK-DS26VSALLvOdC7mZpLX3pGSjvGExxXTqXvpRB9jG6HC3fTLT7czW6vpxsRdvUFvbhvodc4-ZDzAuIVrchLhmHx17IdbCsw5p_N8Kle_6UNcmwrRnXI677Tltc95Vp7PjprAdUvBuitTaNSibrUbZzYQ461Ti5T_DneZzuwFZAcYnd4MmKA00oStB8s4vd0CAcHOhqNA5c8OUQK73jl40MHQ8WLMOzFlCXpvOi5uSxplf3nzVZhIBBbIH9LFRPUUgFpiUY">
+                    <input type="hidden" name="action" value="beta_LMS">
+                    </form>
+                    
+                    <div id="divQuaid150Footer" class="lp-q150-footer">
+                        <div class="lp-q150-footer__row">
+                            <div class="lp-q150-footer__left">
+                                <a class="lp-q150-footer__vu" href="http://www.vu.edu.pk/" target="_blank">
+                                    <img src="App_Themes/Default/Images/logos/logo-1.png" alt="Virtual University of Pakistan">
+                                </a>
+                                <img class="lp-q150-footer__govt" src="App_Themes/Default/Images/logos/logo_govt_of_pakistan.png" alt="Government of Pakistan">
+                                <ul class="lp-q150-footer__links">
+                                    <li>
+                                        <a href="http://www.vu.edu.pk/contact.aspx" target="_blank">
+                                            <i class="flaticon-support"></i><span>Contact Us</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://www.vu.edu.pk/SupportSystem/" target="_blank">
+                                            <i class="flaticon-info"></i><span><b>Help</b></span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="lp-q150-footer__social">
+                                <a href="https://www.facebook.com/VirtualUniversityOfPakistan" target="_blank" title="Facebook">
+                                    <i class="fa fa-facebook"></i>
+                                </a>
+                                <a href="https://twitter.com/VUPakistan" target="_blank" title="Twitter">
+                                    <img src="App_Themes/Default/Images/twitter32.png" alt="Twitter">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="lp-q150-footer__copy">
+                            <a href="http://www.vu.edu.pk/" target="_blank">©&nbsp;2020 IT Department, Virtual University of Pakistan.</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="m-grid__item m-grid__item--fluid m-grid m-grid--center m-grid--hor m-grid__item--order-tablet-and-mobile-1	m-login__content m_login_Container_bg showinFullView hideinMobileView">
+                
+                <div id="divQuaid150Art" class="lp-q150-art" aria-hidden="true">
+                    <svg class="lp-q150-art__curve" viewBox="0 0 120 1000" preserveAspectRatio="none" focusable="false"></svg>
+                </div>
+                <div class="m_login_Container_bgImg">
+                    <div class="m-grid__item m-grid__item--middle">
+                        <h3 class="m-login__welcome text-center text-shadow" style="padding-top: 3.5rem !important;">
+                            Learning Management System</h3>
+                        
+                            <div class="text-center">
+
+
+                                <span class="text-shadow" style="position: relative; left: 6%; right: 0%; top: 0px;">
+
+                                    
+
+                                        
+                                            
+                                                <br>
+
+                                                
+
+                                                <img src="App_Themes/Default/Images/OpenQuote.gif" alt="" width="11" height="9" style="vertical-align: top; padding-bottom: 2px;">
+
+                                                <span id="lblQuotes" style="color: white;" class="urdu">عقلمند شخص وہ ہے جو اپنے افعال کی تکمیل نیک کر سکتا ہو۔  حضرت عمر فاروق رضی اللہ عنہ</span>
+                                                
+
+                                                    <img src="App_Themes/Default/Images/CloseQuote.gif" alt="" width="11" height="9" style="vertical-align: top; padding-bottom: 2px;">
+
+                                                    <img id="quoteImage" src="App_Themes/Default/Images/refresh-icon.png" alt="Get Quote" height="40" style="vertical-align: top; padding-bottom: 8px;">
+                                </span>
+                                
+                            </div>
+
+                            
+                            <div id="divQuaid150Hero" class="lp-q150-hero">
+                                <img class="lp-q150-hero__emblem" src="images/PopupAds/Quaid150/emblem-150.png" alt="150 Years of Quaid - Unity, Faith, Discipline">
+                                <img src="images/PopupAds/Quaid150/Quotes/quote-20.png" id="imgQuaidQuote" class="lp-q150-hero__quote" alt="Quote of Quaid-e-Azam Muhammad Ali Jinnah">
+                            </div>
+
+                            
+                            
+                                <div id="divDesktopBanner" class="showinFullView hideinMobileView text-center">
+                                    <div class="desktop-banner-frame">
+                                        <img src="images/PopupAds/Quaid150/NewQuotes/Quote%203.jpeg" id="pageBannerImg" class="img-fluid" alt="Quaid-e-Azam 150th Birth Anniversary Quote">
+                                    </div>
+                                    <br>
+                                </div>
+
+                                
+
+                                
+
+                    </div>
+                </div>
+            </div>
+            <div class="m-stack m-stack--ver m-stack--desktop ShowinMobileView hideinFullView">
+                
+                <div class="m-stack__item m-brand m_login_Container_bg">
+                    <div class="m_login_Container_bgImg">
+                        <div class="m-stack m-stack--ver m-stack--general">
+                            <div class=" d-none d-md-block m-stack__item m-stack__item--middle m-brand__logo">
+                                <a href="#" class="m-brand__logo-wrapper">
+                                    <img src="/App_Themes/Default/Images/logos/logo_default_dark.png">
+                                </a>
+                            </div>
+                            <div class="m-stack__item m-stack__item--middle m-brand__logo" style="width: 80%;">
+                                <h5 class="m-login__welcome text-center text-shadow" style="color: #fff; margin-top: 1.8rem;">Learning Management System
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        </div>
+        
+
+        <footer id="FooterContainer" class="m-grid__item m-footer ml-0 hideinMobileView">
+            <div class="m-container m-container--fluid m-container--full-height m-page__container">
+                <div class="  m-stack m-stack--flex-tablet-and-mobile m-stack--ver m-stack--desktop">
+                    <div class=" m-stack__item m-stack__item--right m-stack__item--middle m-stack__item--first d-flex justify-content-between  ">
+                        <ul class="m-footer__nav m-nav m-nav--inline">
+                            <li class="m-nav__item m--padding-top-5  ">
+                                <a href="http://www.vu.edu.pk/" target="_blank" class="m-nav__link" style="padding-top: 1px; padding-bottom: 2px;">
+                                    
+                                    <img src="App_Themes/Default/Images/logos/logo-1.png" width="70" height="45" style="top: -4px;position: relative;">
+                                </a>
+                            </li>
+                            <li class="m-nav__item m--padding-top-5  ">
+                                <img src="App_Themes/Default/Images/logos/logo_govt_of_pakistan.png" width="50" height="45" style="top: -4px;position: relative;">
+                            </li>
+                            <li class="m-nav__item">
+                                <a href="http://www.vu.edu.pk/contact.aspx" target="_blank" class="m-link">
+                                    <i class="m-nav__link-icon flaticon-support m--icon-font-size-lg3"></i>
+                                    <span class="m-nav__link-text">Contacts Us
+                                    </span>
+                                </a>
+                            </li>
+                            <li class="m-nav__item m-nav__item">
+                                <a href="https://www.vu.edu.pk/SupportSystem/" target="_blank" class="m-link">
+                                    <i class="m-nav__link-icon flaticon-info m--icon-font-size-lg3"></i>
+                                    &nbsp;
+                                    <span class="m-nav__link-text"><b>Help</b></span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="m-footer__nav m-nav m-nav--inline">
+                            <li class="m-nav__item m-nav__item d-flex align-items-center">
+                                <a href="http://www.vu.edu.pk/" target="_blank" class="m-nav__link" style="margin-top: 9px;">
+                                    <span class="=m-nav__link-text">©&nbsp;2020 IT Department, Virtual University
+                                        of Pakistan.
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="m-footer__nav m-nav m-nav--inline">
+
+                            <li class="m-nav__item mt-1">
+                                <a href="https://www.facebook.com/VirtualUniversityOfPakistan" target="_blank" class="m-nav__link" style="padding-top: 2px; padding-bottom: 2px;">
+                                    <i class="fa fa-facebook-official text-primary" style="font-size: 40px !important;"></i>
+                                </a>
+                            </li>
+                            <li class="m-nav__item mt-1">
+                                <a href="https://twitter.com/VUPakistan" target="_blank" class="m-nav__link" style="padding-top: 2px; padding-bottom: 2px;">
+                                    
+                                        <img src="App_Themes/Default/Images/twitter32.png" style="border-radius:2px; ">
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <footer id="MobileFooterContainer" class="m-grid__item	m-footer ml-0 ShowinMobileView hideinFullView ">
+            <div class="m-container m-container--fluid m-container--full-height m-page__container">
+                <div class="  m-stack m-stack--flex-tablet-and-mobile m-stack--ver m-stack--desktop">
+                    <div class=" m-stack__item m-stack__item--right m-stack__item--middle m-stack__item--first d-flex justify-content-between  ">
+                        <div class="row m-nav" style="width:100%;">
+                            <ul class="m-footer__nav m-nav m-nav--inline">
+                                <li class="m-nav__item  m--padding-top-5">
+                                    <a href="http://www.vu.edu.pk/" target="_blank" class="m-nav__link" style="padding-top: 0.5px;">
+                                        
+                                        <img src="App_Themes/Default/Images/logos/logo-1.png" width="70" height="45" style="top: -4px;position: relative;">
+                                    </a>
+                                </li>
+                                <li class="m-nav__item m--padding-top-5  ">
+                                    <img src="App_Themes/Default/Images/logos/logo_govt_of_pakistan.png" width="50" height="45" style="top: -4px;position: relative;">
+                                </li>
+                                <li class="m-nav__item mt-1">
+                                    <a href="https://www.facebook.com/VirtualUniversityOfPakistan" target="_blank" class="m-nav__link" style="padding-bottom: 2px;">
+                                        <i class=" fa fa-facebook-official text-primary" style="font-size: 53px !important;top: -14px;position: relative;"></i>
+                                    </a>
+                                </li>
+                                <li class="m-nav__item mt-1">
+                                    <a href="https://twitter.com/VUPakistan" target="_blank" class="m-nav__link" style=" padding-bottom: 2px;">
+                                        
+                                            <img src="App_Themes/Default/Images/twitter32.png" style="border-radius:2px;height: 47px;position: relative;top: -11px; ">
+                                    </a>
+                                </li>
+
+
+                            </ul>
+
+                            <ul class="m-footer__nav m-nav m-nav--inline">
+                                <li class="m-nav__item mt-1">
+                                    <a href="http://www.vu.edu.pk/contact.aspx" target="_blank" class="m-link">
+                                        <i class="m-nav__link-icon flaticon-support m--icon-font-size-lg2"></i>
+                                        <span class="m-nav__link-text" style="font-size:12px;">Contacts Us
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="m-nav__item mt-1">
+                                    <a href="https://www.vu.edu.pk/SupportSystem/" target="_blank" class="m-link ml-2">
+                                        <i class="m-nav__link-icon flaticon-info m--icon-font-size-lg2"></i>
+                                        <span class="m-nav__link-text" style="font-size:12px;"><b>Help</b></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        
+        
+
+        
+        
+
+        
+
+            
+            
+            
+
+            
+
+
+    
+    
+
+    <div id="__kif_widget" style="position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; background: rgb(17, 17, 17); border: 1px solid rgb(51, 51, 51); color: rgb(136, 136, 136); font: 11px monospace; padding: 3px 8px; border-radius: 6px; cursor: pointer; opacity: 1; user-select: none;" title="kif capture OFF. Click (ya Alt+Shift+K) = start capture; navigations pe khud continue rahegi.">kif ▸</div><div><div class="grecaptcha-badge" data-style="bottomright" style="width: 256px; height: 60px; display: block; transition: right 0.3s; position: fixed; bottom: 14px; right: -186px; box-shadow: gray 0px 0px 5px; border-radius: 2px; overflow: hidden;"><div class="grecaptcha-logo"><iframe title="reCAPTCHA" width="256" height="60" role="presentation" name="a-x2zaehr4uaaw" frameborder="0" scrolling="no" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation allow-modals allow-popups-to-escape-sandbox allow-storage-access-by-user-activation" src="https://www.google.com/recaptcha/api2/anchor?ar=1&amp;k=6LdSLNUUAAAAAAcFN7NNNDEH-DdQ5GyZQDlhTYjn&amp;co=aHR0cHM6Ly92dWxtcy52dS5lZHUucGs6NDQz&amp;hl=en&amp;v=iIMlVqyIGPIhVKfa-y7tyNNN&amp;size=invisible&amp;anchor-ms=20000&amp;execute-ms=30000&amp;ovv=CADq00gF&amp;cb=xpokbprj9ab7"></iframe></div><div class="grecaptcha-error"></div><textarea id="g-recaptcha-response-100000" name="g-recaptcha-response" class="g-recaptcha-response" style="width: 250px; height: 40px; border: 1px solid rgb(193, 193, 193); margin: 10px 25px; padding: 0px; resize: none; display: none;">0cAFcWeA733cEswi0pbtjplIf98ZdpRBT3BiYq5BcP5N8oT74_QYxkGYtkTtRd-z0MjRgjlopTSRRjnsAcpsxSUVQs_tEQxMPNEEk9JYeCZbUbdc9EeZApf7QbEBQaZxKLnInXD0J6_Z7YW27PrsOFxv8dpNQbC3lPLKKsc2x0J6ivgAKp_d09wKi4bc4kxrb8eiGBOQ4oQy0jsqUrluMrIFfsdBtI1GV_P-WC5ikwi4pQT30FdqjNNDYStdc1vL84Z_aIrFeDvHX3mWLttdy2PIRBRfXTxkgrsqZwf5N175FA4vPnSYhjT-SzmsSgaquGWuNdYw_uw1TOoLRAzOw4yanRcRNYI6d2odmxdrGlyLz4rFutQd56zNWfbSiJAsPVWJpYl1JUN7bbRPB9oSChLwdJ_PeZdztl3c2WIx2I1JlxfuZG_SmM-P-cpux0a_j8tUsRrRB57G-NKjFpCTTWtlTK_c-6MmwbLQAefe1UWZ97ple0-vo9_CudrWLsjnHwOMb_wrctWEt5mOpvCGnznmeBc2E-taEOlCrTKTeOo3ejFwmzyjQfr6WIBdKXetI4AA2kNnDJLotwYjmDStwylhuRapUmnZsFwWq9s8W1yhpoZLjH5fzDMmLAsKRkJmuTmB9Pdt1os6vEDpXPQkN9aWXw5N5hXtl0p9L0lmyo2wlRUPaIZyZvTLAuA0gEjWBTePAxVgrDwWxDjW5vkq6uX6ihYKc9huqpknxj_X-pSgfCwrZLyknyer06MkiOqvUB5VNohJlDLdQZ0QVRcp70ZCfKiyNqBEaVq4NBWAhHDdXjgJIs0gngEyZBjRoSd-MO_VsXq8XrJEeSukgJpCpClfdUUYM8www4SabTyEHtkd6Wk7KPWaIaQbPOfYaE3rzOhOrdgvjj9iFdT2FpoybXIj7RNmMDiGwzZXlnRdRWD2_pQS7SuKfDS-ME7WoQx73bT8QRc5oqFycW9kSc6IM2ZhByz4Fcb3UlG7Wyslgcrq4OAnvNDbl6MhV-MAZ294BfQMgAb1KeP_1VmbKRwxu91Mam6CGppZpTpqQFG7HBDqv77FUvbtk35lC5KRR3ewvGlhNq-oRYpZP9w-iOFPnVmSh76jOmXDoODXnrpVHQs2V3stuzCyepLskVTQSxam5xZ4ic9IDBp4WWQA5xl-7pB-Qx1Ci3sh28t-FD1rElGmmOesT_1H4PSxQDWDyPxVv-MIre0c3tvyjopZ9Nw5uIlcRN9MVHRB9yKiweKiifptu4ntcpx-MtCnnMEMm6I1R6LLHtUDr6ciBvMHoWrfRwrcXY4Uo_wnhBjWBzQcXgQo7TuOKtDADjawdFBZWYmfDV5LtJ4IAhePuunrshhRKKCUDgmH5YxMWHwGiOvIe_wxZVZrzh7SsT-KhGEcvEEJ23pi6kpo0cH6WAunJc5pzdTF6XQkOnSOFPJTAa1ijPSwkYbtO9FEZG3JZMD_SI4LK0juvFWWZ26X_m-owG44HpZbDanBIprokzrty2g3F6muFE3PR7wpwLfe2LNdrWzwhInezWr-k21Kh-vbZcnRipLkOQVR2Y-gP7Sw_I7TEY75zNIKBJRQ3HFfUUIE7hb8sw0LRqxp0QG_ZtrlaRV3QdSMxRjXxeZ-ztJR7EsRb4goMzAJe-WMo5m9UlaXo0vDY2lWCecb5SVZHxBYnMtv7gAaBn6UGRlCqZWuscZdgUbGiVOF9gY7r6-8Kxqc_Kao-pEwc2HIl0A94UtupWOpv2fgpd5DgS9F4mAdw0ej9i6LKpIsMOEA1R2t-WTP5vQWLIJzp76itAJ-bo1oKBc5Qx0EKor3cSGVftWssW0YNBiJaf2ZbVfSF5H_Qus6HJuJ3plssLL705n0I2KzTbvSHigg4kDimANGyqdKjK4UY_5bOrx-bFjEZ7ToPDZyv9SdpbiHmAEykGG5LJ4U6Qmy23EUClfO-9fIDgOL4ikPbem1Uk2etZpF_B5ennugB4BMCZCKldarGOsQovQiHw7gUd9T2ZvlIa19J0aGKSE0Dt7GQm91eX7KILZHshf65L2wLkiJHnpK-DS26VSALLvOdC7mZpLX3pGSjvGExxXTqXvpRB9jG6HC3fTLT7czW6vpxsRdvUFvbhvodc4-ZDzAuIVrchLhmHx17IdbCsw5p_N8Kle_6UNcmwrRnXI677Tltc95Vp7PjprAdUvBuitTaNSibrUbZzYQ461Ti5T_DneZzuwFZAcYnd4MmKA00oStB8s4vd0CAcHOhqNA5c8OUQK73jl40MHQ8WLMOzFlCXpvOi5uSxplf3nzVZhIBBbIH9LFRPUUgFpiUY</textarea></div><iframe style="display: none;"></iframe></div></body></html>

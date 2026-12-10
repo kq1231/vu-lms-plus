@@ -1,0 +1,52 @@
+{
+  "url": "https://vulms.vu.edu.pk/Assignments/InstructorComments.aspx?AssignID=1",
+  "title": "Instructor Comments",
+  "headings": [
+    "Instructor Comments"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [],
+  "fields": [],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 2,
+      "firstRow": [
+        "Good"
+      ]
+    },
+    {
+      "headers": [],
+      "rows": 1,
+      "firstRow": [
+        "Good"
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "CS201 - Introduction to Programming -> ../CourseHome.aspx",
+    "Back -> StudentAssignmentListView.aspx"
+  ]
+}

@@ -1,0 +1,400 @@
+{
+  "url": "https://vulms.vu.edu.pk/Home.aspx?id=e3b93cc0-cdfd-4111-98c9-791255f29cf1",
+  "title": "VU - Learning Management System",
+  "headings": [
+    "My Courses ( Fall 2026 )",
+    "CS101 - Introduction to Computing Computer Science/Information Technology 3 Credit Hour(s)",
+    "CS201 - Introduction to Programming Computer Science/Information Technology 3 Credit Hour(s)",
+    "CS201P - Introduction to Programming ... Computer Science/Information Technology 1 Credit Hour(s)",
+    "ECO401 - Economics Economics 3 Credit Hour(s)",
+    "ENG101 - English Comprehension English 3 Credit Hour(s)",
+    "MTH202 - Discrete Mathematics Mathematics 3 Credit Hour(s)",
+    "MTH5101 - Calculus I Mathematics 3 Credit Hour(s)",
+    "VU001 - Introduction to e-Learning Virtual University 1 Credit Hour(s)"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl00$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_0",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl00$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_0",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl00$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_0",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl00$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_0",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl00$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_0",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl01$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl01$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl01$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl01$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_1",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl01$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl02$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl02$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_2",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl02$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl02$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_2",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl02$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl03$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl03$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl03$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl03$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_3",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl03$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl04$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl04$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl04$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl04$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl04$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl05$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl05$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_5",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl05$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl05$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl05$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl06$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_6",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl06$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_6",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl06$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_6",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl06$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_6",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl06$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_6",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl07$ibtnAssignments",
+      "id": "MainContent_gvCourseList_ibtnAssignments_7",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl07$ibtnGDB",
+      "id": "MainContent_gvCourseList_ibtnGDB_7",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl07$ibtnQuizzes",
+      "id": "MainContent_gvCourseList_ibtnQuizzes_7",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl07$imgActivitySession",
+      "id": "MainContent_gvCourseList_imgActivitySession_7",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$gvCourseList$ctl07$ibtnnnouncements_11",
+      "id": "MainContent_gvCourseList_ibtnnnouncements_11_7",
+      "value": ""
+    }
+  ],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "[REDACTED] -> #",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "CS101 - Introduction to Computing Computer Science/Information Technology 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl00$ibtnCourseHome','')",
+    "Dr. M. Tanvir Afzal PhD Graz University of Tech, Austria -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl00$ibtnCourseHome','')",
+    "44 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl00$lbtnCurrentLesson','')",
+    "CS201 - Introduction to Programming Computer Science/Information Technology 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl01$ibtnCourseHome','')",
+    "Dr. Naveed A. Malik ScD Electrical Engineering Massachusetts Institute of Technology, USA -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl01$ibtnCourseHome','')",
+    "26 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl01$lbtnCurrentLesson','')",
+    "CS201P - Introduction to Programming ... Computer Science/Information Technology 1 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl02$ibtnCourseHome','')",
+    "Dr. Naveed A. Malik ScD Electrical Engineering Massachusetts Institute of Technology, USA -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl02$ibtnCourseHome','')",
+    "9 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl02$lbtnCurrentLesson','')",
+    "ECO401 - Economics Economics 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl03$ibtnCourseHome','')",
+    "Syed Ali Abbas D.Phil Economics Oxford University -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl03$ibtnCourseHome','')",
+    "23 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl03$lbtnCurrentLesson','')",
+    "ENG101 - English Comprehension English 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl04$ibtnCourseHome','')",
+    "Dr. Surriya Shaffi Mir Ph.D English (Leeds, UK) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl04$ibtnCourseHome','')",
+    "26 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl04$lbtnCurrentLesson','')",
+    "MTH202 - Discrete Mathematics Mathematics 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl05$ibtnCourseHome','')",
+    "Dr. Shoaib-ud- Din -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl05$ibtnCourseHome','')",
+    "27 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl05$lbtnCurrentLesson','')",
+    "MTH5101 - Calculus I Mathematics 3 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl06$ibtnCourseHome','')",
+    "Dr Attique Ur-Rehman PhD University of Auckland - New Zealand -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl06$ibtnCourseHome','')",
+    "86 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl06$lbtnCurrentLesson','')",
+    "VU001 - Introduction to e-Learning Virtual University 1 Credit Hour(s) -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl07$ibtnCourseHome','')",
+    "Virtual University of Pakistan -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl07$ibtnCourseHome','')",
+    "12 -> javascript:__doPostBack('ctl00$MainContent$gvCourseList$ctl07$lbtnCurrentLesson','')"
+  ]
+}

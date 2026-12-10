@@ -1,0 +1,69 @@
+{
+  "url": "https://vulms.vu.edu.pk/Announcements/AnnouncementsList.aspx",
+  "title": "Course Announcement",
+  "headings": [
+    "CS101 - Introduction to Computing",
+    "Course Announcement"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [
+    {
+      "text": ""
+    }
+  ],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "label": "",
+      "name": "ctl00$MainContent$txtSearchText",
+      "id": "MainContent_txtSearchText",
+      "placeholder": "Search in announcement title or date...",
+      "maxlength": 150,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ctl00$MainContent$btnRefresh",
+      "id": "MainContent_btnRefresh",
+      "value": "Refresh"
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ctl00$MainContent$btnLoadMore",
+      "id": "MainContent_btnLoadMore",
+      "value": "Load More"
+    }
+  ],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "Back -> ../home.aspx",
+    " -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$MainContent$btnSearchNews\", \"\", true, \"search\", \"\", false, true))"
+  ]
+}

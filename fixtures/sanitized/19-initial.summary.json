@@ -1,0 +1,73 @@
+{
+  "url": "https://vulms.vu.edu.pk/StudentServices/StudentServices.aspx",
+  "title": "Student Services",
+  "headings": [
+    "Student Services",
+    "Academics",
+    "Accounts",
+    "Examinations Department",
+    "Registrar Office"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [],
+  "fields": [],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 3,
+      "firstRow": [
+        ""
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "HEC Digital Library -> http://library.vu.edu.pk/cgi-bin/nph-proxy.cgi",
+    "Student Hand Book -> http://handbook.vu.edu.pk/",
+    "Need Based Scholarship -> Accounts/ScholarshipForm.aspx",
+    "Security Refund -> Accounts/SecurityRefundRequest.aspx",
+    "Make your Date Sheet -> http://datesheet.vu.edu.pk/",
+    "Apply for Additional Copies of Transcript of Record -> Examinations/ApplyForFinalTranscript.aspx",
+    "Apply for Degree -> Examinations/ApplyForDegree.aspx",
+    "Apply for Partial Transcript -> Examinations/ApplyForPartialTranscript.aspx",
+    "Apply for Rechecking of Papers -> Examinations/ApplyForRechecking.aspx",
+    "Apply for Rescheduling of Papers -> Examinations/ApplyForRescheduling.aspx",
+    "Overseas Examination System -> http://qb.vu.edu.pk/",
+    "Admission Withdrawal Request -> Registrar Office/AdmissionWithdrawalRequest.aspx",
+    "Apply for Certificate -> Registrar Office/ApplyForCertificate.aspx",
+    "Campus Change Request -> Registrar Office/CampusChangeRequest.aspx",
+    "Continuation from 2-year (Pass out) to 4-year BS Program -> Registrar%20Office/Continue4YearService.aspx",
+    "Credit Transfer -> Registrar%20Office/CreditTransferService.aspx",
+    "Documents Verification (Hope Certificate / Online Result Card) -> Registrar Office/VerifyDocumentsForHopeCertificate.aspx",
+    "Migration Certificate -> Registrar Office/ApplyForMigrationCertificate.aspx",
+    "Profile Picture Change -> Registrar Office/ProfilePictureChangeService.aspx",
+    "Proforma for Disable Students -> http://www.vu.edu.pk/apply/Proforma%20for%20Disable%20Students.pdf",
+    "Re-Admission Request -> Registrar Office/ReAdmissionRequest.aspx",
+    "Semester Freeze -> Registrar Office/ApplyForSemesterFreeze.aspx",
+    "Semester Unfreeze -> Registrar Office/ApplyForSemesterUNFreeze.aspx",
+    "Student Profile Change -> Registrar Office/StudentProfileChangeService.aspx",
+    "Study Program Conversion -> Registrar Office/StudyProgramChangeService.aspx",
+    "Upload Intermediate Certificate / Part 2 Result -> Registrar Office/InterCertificateUpload.aspx"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "url": "https://vulms.vu.edu.pk/GradeBook/GradeBook.aspx",
+  "title": "Grade Book",
+  "headings": [
+    "Grade Book"
+  ],
+  "tabs": [
+    "Student Grade Book",
+    "Midterm Result (FALL 2026)",
+    "Grading Scheme",
+    "Projected CGPA Calculator",
+    "COUM/DAC"
+  ],
+  "active": [
+    "COUM/DAC",
+    "RL Management (Rules and Procedures) No Record Found!"
+  ],
+  "buttons": [],
+  "fields": [],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 9,
+      "firstRow": [
+        "RL Management (Rules and Procedures) No Record Found!"
+      ]
+    },
+    {
+      "headers": [],
+      "rows": 8,
+      "firstRow": [
+        "RL Management (Rules and Procedures)"
+      ]
+    },
+    {
+      "headers": [],
+      "rows": 2,
+      "firstRow": [
+        "No Record Found!"
+      ]
+    },
+    {
+      "headers": [],
+      "rows": 1,
+      "firstRow": [
+        "No Record Found!"
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [
+    "No Record Found!"
+  ],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "[REDACTED] -> #",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "Student Grade Book -> #StudentGradeBook",
+    "Midterm Result (FALL 2026) -> #MidtermResult",
+    "Grading Scheme -> #GradingScheme",
+    "Projected CGPA Calculator -> #CGPACalculator",
+    "COUM/DAC -> #RLManagement",
+    "(Rules and Procedures) -> ../RLManagement/AppealRules.aspx"
+  ]
+}

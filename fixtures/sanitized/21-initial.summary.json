@@ -1,0 +1,53 @@
+{
+  "url": "https://vulms.vu.edu.pk/StudentServices/CourseSelection/CourseSelectionClosed.aspx",
+  "title": "Course Selection",
+  "headings": [
+    "Course Selection ( Fall 2026 )"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [],
+  "fields": [],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 11,
+      "firstRow": [
+        "Course Selection Fall 2026 ( Rules and Procedures )"
+      ]
+    },
+    {
+      "headers": [],
+      "rows": 8,
+      "firstRow": [
+        "Student ID",
+        "bc[num]"
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "Back -> ../../StudentServices/StudentServices.aspx",
+    "Rules and Procedures -> https://handbook.vu.edu.pk/HandBook_Pages/Computer%20Science.htm"
+  ]
+}

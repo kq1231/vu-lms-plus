@@ -18,10 +18,10 @@ Milestone status tracker. Executor: SLLM (GLM 5.3 Flash in Z Code). Plan owner: 
 ## M0
 
 - [x] M0.1 Scaffold minimal WXT project; content script for `https://vulms.vu.edu.pk/*`; dev-only Capture page button.
-- [ ] M0.2 Abu captures one of each: Home, Quiz list, Assignment list, GDB list, Course home (normal + accordion), Announcements (before/after expanding) → `fixtures/raw/`.
-- [ ] M0.3 Sanitize script: strip name/ID, emails, `__VIEWSTATE`, `__EVENTVALIDATION`, session values → `fixtures/`.
-- [ ] M0.4 Test sync approaches A/B/C on live session; also test direct fetch of QuizList.aspx.
-- [ ] M0.5 `docs/LMS_FINDINGS.md`: confirmed selectors, page structure, chosen sync approach, deviations from plan §4.
+- [x] M0.2 Abu captures one of each: Home, Quiz list, Assignment list, GDB list, Course home (normal + accordion), Announcements (before/after expanding) → `fixtures/raw/`. (Done 2026-12-10: 45 DOM snapshots + 51 API records; quiz attempt, GDB detail, assignment submit, exam pages still missing — see LMS_FINDINGS §4.)
+- [x] M0.3 Sanitize script: strip name/ID, emails, `__VIEWSTATE`, `__EVENTVALIDATION`, session values → `fixtures/`. (`scripts/sanitize.mjs` → `fixtures/sanitized/`, `npm run check:fixtures` passes.)
+- [ ] M0.4 Test sync approaches A/B/C on live session; also test direct fetch of QuizList.aspx. (Still needs Abu's live session.)
+- [x] M0.5 `docs/LMS_FINDINGS.md`: confirmed selectors, page structure, chosen sync approach, deviations from plan §4. (Sync approach left as preliminary inference — A/B/C verdict deferred to M0.4.)
 
 ### M0.2 capture checklist (for Abu)
 
@@ -45,7 +45,7 @@ Then create `fixtures/.private-terms.txt` (gitignored) with your name and studen
 
 ## Latest milestone report
 
-MILESTONE: M0  STATUS: partial (M0.1 done, awaiting Abu)
-DONE: M0.1 scaffold
-VERIFIED: pending first build
-NEXT: Abu performs captures (M0.2)
+MILESTONE: M0  STATUS: partial (M0.1-M0.3 + M0.5 done; M0.4 awaiting Abu's live session)
+DONE: M0.1 scaffold; M0.2 capture kit in fixtures/raw/ (45 DOM snapshots, 51 API records, gitignored); M0.3 sanitize script + fixtures/sanitized/ (check:fixtures OK); M0.5 docs/LMS_FINDINGS.md
+VERIFIED: npm run check:fixtures passes on fixtures/sanitized/ (90 files: 45 html + 45 summary.json)
+NEXT: M0.4 — Abu tests sync approaches A/B/C on live session; key open item: announcements page-method fetch POST /Announcements/AnnouncementsList.aspx/LoadAnnouncementDetailsWebMethod {itemId} -> {d: html} may replace postback-click announcement fetching entirely

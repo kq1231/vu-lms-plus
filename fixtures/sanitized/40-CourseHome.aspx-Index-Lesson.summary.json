@@ -1,0 +1,76 @@
+{
+  "url": "https://vulms.vu.edu.pk/CourseHome.aspx",
+  "title": "Course Details",
+  "headings": [
+    "CS101 - Introduction to Computing",
+    "Index / Lesson"
+  ],
+  "tabs": [
+    "Week 01",
+    "Week 02",
+    "Week 03",
+    "Week 04",
+    "Week 05",
+    "Week 06",
+    "Week 07",
+    "Week 08",
+    "Week 09 (Current)",
+    "Week 10",
+    "Week 11",
+    "Week 12",
+    "Week 13",
+    "Week 14",
+    "Week 15",
+    "Week 16"
+  ],
+  "active": [
+    "Index / Lesson"
+  ],
+  "buttons": [],
+  "fields": [],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 1,
+      "firstRow": [
+        "Week 01 1 - Topic-001. Introduction to Computer Science Revise Closed 1464 00:18:53 2 - Topic-002. B"
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "[REDACTED] -> #",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    " -> #",
+    "Index / Lesson -> #",
+    "Course Information -> #",
+    "FAQs -> #",
+    "Glossary -> #",
+    "Books -> #",
+    "Download Files -> #",
+    "Internet Links -> #",
+    "Assessment Scheme -> #",
+    "Back -> home.aspx",
+    "Mid Term Exam -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$MainContent$lstWeeklySchedule$ctrl7$rptIndex$ctl13$lbtnActivity\", \"\", false, \"\", \"Assignments/Assignments.aspx\", false, true))",
+    "Graded Quiz 4 -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$MainContent$lstWeeklySchedule$ctrl7$rptIndex$ctl14$lbtnActivity\", \"\", false, \"\", \"Assignments/Assignments.aspx\", false, true))"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "url": "https://vulms.vu.edu.pk/",
+  "title": "Learning Management System - Virtual University of Pakistan",
+  "headings": [
+    "Learning Management System"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [
+    {
+      "text": ""
+    }
+  ],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "label": "",
+      "name": "txtStudentID",
+      "id": "txtStudentID",
+      "placeholder": "Student ID",
+      "maxlength": 12,
+      "value": "bc[num]"
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "label": "",
+      "name": "txtPassword",
+      "id": "txtPassword",
+      "placeholder": "Password",
+      "maxlength": 15
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ibtnLogin",
+      "id": "ibtnLogin",
+      "value": "Sign In"
+    }
+  ],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> #",
+    "Forgot Password ? -> ForgotPassword/ForgotPassword.aspx",
+    "Check Your Datesheet -> https://datesheet.vu.edu.pk/",
+    "Notice Board -> /NoticeBoard/NoticeBoard2.aspx",
+    "Student Hand Book -> http://handbook.vu.edu.pk",
+    " -> http://www.vu.edu.pk/",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    " -> https://www.facebook.com/VirtualUniversityOfPakistan",
+    " -> https://twitter.com/VUPakistan",
+    "© 2020 IT Department, Virtual University of Pakistan. -> http://www.vu.edu.pk/"
+  ]
+}

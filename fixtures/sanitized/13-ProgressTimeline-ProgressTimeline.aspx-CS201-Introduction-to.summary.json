@@ -1,0 +1,60 @@
+{
+  "url": "https://vulms.vu.edu.pk/ProgressTimeline/ProgressTimeline.aspx",
+  "title": "Progress Timeline",
+  "headings": [
+    "Progress Timeline",
+    "Graded Activities",
+    "Assignments",
+    "GDB",
+    "Quizzes"
+  ],
+  "tabs": [
+    "CS101-Introduction to Computing",
+    "CS201-Introduction to Programming",
+    "CS201P-Introduction to Programming (Practical)",
+    "ECO401-Economics",
+    "ENG101-English Comprehension",
+    "MTH202-Discrete Mathematics",
+    "MTH5101-Calculus I",
+    "VU001-Introduction to e-Learning"
+  ],
+  "active": [
+    "CS201-Introduction to Programming",
+    "Graded Activities Assignments GDB Quizzes"
+  ],
+  "buttons": [],
+  "fields": [],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "[REDACTED] -> #",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "CS101-Introduction to Computing -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl0$tabHeadercs101','')",
+    "CS201-Introduction to Programming -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl1$tabHeadercs201','')",
+    "CS201P-Introduction to Programming (Practical) -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl2$tabHeadercs201p','')",
+    "ECO401-Economics -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl3$tabHeadereco401','')",
+    "ENG101-English Comprehension -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl4$tabHeadereng101','')",
+    "MTH202-Discrete Mathematics -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl5$tabHeadermth202','')",
+    "MTH5101-Calculus I -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl6$tabHeadermth5101','')",
+    "VU001-Introduction to e-Learning -> javascript:__doPostBack('ctl00$MainContent$lstTabHeader$ctrl7$tabHeadervu001','')"
+  ]
+}

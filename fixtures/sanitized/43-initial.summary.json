@@ -1,0 +1,112 @@
+{
+  "url": "https://vulms.vu.edu.pk/NoticeBoard/NoticeBoard.aspx",
+  "title": "Notice Board",
+  "headings": [
+    "Notice Board",
+    "News & Events",
+    "Important Links & Notifications"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [
+    {
+      "text": ""
+    }
+  ],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "text",
+      "label": "",
+      "name": "ctl00$MainContent$Scrolling_News1$txtSearchText",
+      "id": "MainContent_Scrolling_News1_txtSearchText",
+      "placeholder": "Search for...",
+      "maxlength": 150,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ctl00$MainContent$Scrolling_News1$btnRefresh",
+      "id": "MainContent_Scrolling_News1_btnRefresh",
+      "value": "Refresh"
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ctl00$MainContent$Scrolling_News1$btnReadMoreNews",
+      "id": "MainContent_Scrolling_News1_btnReadMoreNews",
+      "value": "Read More"
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "label": "",
+      "name": "ctl00$MainContent$NotificationLinkBox1$btnReadMoreNews",
+      "id": "MainContent_NotificationLinkBox1_btnReadMoreNews",
+      "value": "Read More"
+    }
+  ],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "Back -> ../home.aspx",
+    " -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$MainContent$Scrolling_News1$btnSearchNews\", \"\", true, \"search\", \"\", false, true))",
+    "Important Notice for Fall 2026 Students -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl00$lnkNews','')",
+    "Request for Rescheduling of Missed / Unplanned Paper(s) - Fall 2026 Mid Semester Examination -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl01$lnkNews','')",
+    "HEC UNDERGRADUATE SEMESTER EXCHANGE PROGRAMME FOR PAKISTANI STUDENTS -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl02$lnkNews','')",
+    "Announcement for Blocking of VULMS Accounts (07-12-2026) -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl03$lnkNews','')",
+    "NEED BASED SCHOLARSHIP — APPLICATIONS OPEN FOR AZAD JAMMU & KASHMIR (AJ&K) STUDENTS (FALL 2026 SEMES -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl04$lnkNews','')",
+    "Announcement for Students – ISPR Internship Programmes -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl05$lnkNews','')",
+    "Registration Open: Smart Tech Boot Camp for Kids by VU PDC (Lahore & Islamabad) -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl06$lnkNews','')",
+    "Join Urdu Poetry Competition in celebration of 150th Birth Anniversary of Quaid-e-Azam -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl07$lnkNews','')",
+    "Register for National Debate Competition 2026 to celebrate the 150th Birth Anniversary of Quaid-e-Az -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl08$lnkNews','')",
+    "Scheduled Maintenance Activity -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl09$lnkNews','')",
+    "Join us for a seminar “Protection Against Harassment at the Workplace -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl10$lnkNews','')",
+    "Overseas Examination Guidelines and Demo Schedule for Fall 2026 Mid Term Examination -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl11$lnkNews','')",
+    "Spring 2026 Semester Results of AJK Region Students Declared & Announced -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl12$lnkNews','')",
+    "ANNOUNCEMENT FOR COURSE SELECTION FALL 2026 SEMESTER FOR AZAD JAMU KASHMIR (AJK) STUDENTS (DUE TO LA -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl13$lnkNews','')",
+    "Make Your Date sheet NOW! For Fall 2026 Mid-Term Examinations -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl14$lnkNews','')",
+    "VIRTUAL UNIVERSITY REGIONAL SPORTS TRIALS 2026 -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl15$lnkNews','')",
+    "Participate in Anti-Corruption & Community Service Campaign 2026 by CBS -> javascript:__doPostBack('ctl00$MainContent$Scrolling_News1$gvNews$ctl16$lnkNews','')",
+    "Beware of Fake Websites -> http://vulms.vu.edu.pk/Notifications_Links_Files/BewareofFakeWebsites.html",
+    "Endowment Fund (Frequently Asked Questions) -> http://handbook.vu.edu.pk/HandBook_Pages/EndowmentFAQs.html",
+    "MS Excel Tutorials -> http://www.excel-easy.com",
+    "Microsoft Office Specialist (MOS) Exam Festival -> https://vulms.vu.edu.pk/NoticeBoard/NewsDetails.aspx?type=&NewsId=2924",
+    "Virtual University Students Support Services (VUSSS) -> http://www.vu.edu.pk/vusss",
+    "Official Email Policy for Students -> ../Notifications_Links_Files/Official%20EMail%20Policy.htm",
+    "Protect Your LMS & VU Email Accounts -> ../Notifications_Links_Files/Protect%20Your%20Accounts.htm",
+    "Allowed Softwares & their List -> ../Notifications_Links_Files/Allowed_Softwares_List.pdf",
+    "HEC Plagiarism Policy -> http://vulms.vu.edu.pk/notifications_Links_Files/HECPlagiarismPolicyVU.pdf",
+    "Coursera : Upcoming Courses -> https://www.coursera.org/courses",
+    "Financial Calendar (Fall 2026) -> ../Notifications_Links_Files/FinancialCalendarFall2026.jpg",
+    "SOP for blocking -> ../Notifications_Links_Files/SOP%20Blocking%20Policy.htm",
+    "Academic Calendar -> http://www.vu.edu.pk/StudentServices/AcademicCalendar.aspx",
+    "Adjustment of Unpaid dues from Security Refundable amount -> ../Notifications_Links_Files/SecurityRefundAdjustment%20.html",
+    "An Instructors View on Student Success -> ../Notifications_Links_Files/INSTRUCTOR_VIEW_ON_STUDENT_SUCCESS1.pdf",
+    "National Fee-Refund Policy at Higher Education Institutions of Pakistan: Revised -> ../Notifications_Links_Files/HECFee-RefundPolicy%20.html",
+    "edX -> https://www.edx.org/"
+  ]
+}

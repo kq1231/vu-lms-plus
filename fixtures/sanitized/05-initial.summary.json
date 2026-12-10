@@ -1,0 +1,44 @@
+{
+  "url": "https://vulms.vu.edu.pk/ActivityCalendar/ActivityCalendar.aspx",
+  "title": "To Do Calendar",
+  "headings": [
+    "To Do Calendar"
+  ],
+  "tabs": [
+    "To Do Calendar",
+    "Classic To Do"
+  ],
+  "active": [
+    "To Do Calendar",
+    "Assignment GDB Quiz Quiz Results GDB Results"
+  ],
+  "buttons": [],
+  "fields": [],
+  "tables": [],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "Home -> javascript:__doPostBack('ctl00$lbtnHome','')",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$lbtnActivityCalendar','')",
+    "Grade Book -> javascript:__doPostBack('ctl00$lbtnGradeBook','')",
+    "Account Book -> javascript:__doPostBack('ctl00$lbtnAccountBook','')",
+    "Progress -> javascript:__doPostBack('ctl00$lbtnProgressTimeline','')",
+    "Lecture Schedule -> javascript:__doPostBack('ctl00$lbtnLectureSchedule','')",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:__doPostBack('ctl00$lbtnPersonalDiary','')",
+    "My Study Scheme -> javascript:__doPostBack('ctl00$lbtnMyStudyScheme','')",
+    "My Studied Courses -> javascript:__doPostBack('ctl00$lbtnMyStudiedCourses','')",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:__doPostBack('ctl00$lbtnStudentServices','')",
+    "Course Selection -> javascript:__doPostBack('ctl00$lbtnCourseSelection','')",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/",
+    "Back -> ../home.aspx",
+    "To Do Calendar -> javascript:__doPostBack('ctl00$MainContent$tabHCalendar','')",
+    "Classic To Do -> javascript:__doPostBack('ctl00$MainContent$tabHClassic','')"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "url": "https://vulms.vu.edu.pk/AccountBook/AccountBook.aspx",
+  "title": "Account Book",
+  "headings": [
+    "My Account Book"
+  ],
+  "tabs": [],
+  "active": [],
+  "buttons": [],
+  "fields": [
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$grdaccountbook$ctl00$imgbtnPaid",
+      "id": "MainContent_grdaccountbook_imgbtnPaid_0",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$grdaccountbook$ctl01$imgbtnPaid",
+      "id": "MainContent_grdaccountbook_imgbtnPaid_1",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$grdaccountbook$ctl02$imgbtnPaid",
+      "id": "MainContent_grdaccountbook_imgbtnPaid_2",
+      "disabled": true,
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "image",
+      "label": "",
+      "name": "ctl00$MainContent$grdaccountbook$ctl03$imgbtnPaid",
+      "id": "MainContent_grdaccountbook_imgbtnPaid_3",
+      "disabled": true,
+      "value": ""
+    }
+  ],
+  "tables": [
+    {
+      "headers": [],
+      "rows": 1,
+      "firstRow": [
+        ""
+      ]
+    }
+  ],
+  "openOptions": [],
+  "messages": [],
+  "hints": [],
+  "links": [
+    " -> javascript:;UpdateToggleStatus(this,event);",
+    " -> /NoticeBoard/NoticeBoard.aspx",
+    "[REDACTED] -> #",
+    "Home -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnHome\", \"\", true, \"\", \"\", false, true))",
+    "To Do Calendar -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnActivityCalendar\", \"\", true, \"\", \"\", false, true))",
+    "Grade Book -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnGradeBook\", \"\", true, \"\", \"\", false, true))",
+    "Account Book -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnAccountBook\", \"\", true, \"\", \"\", false, true))",
+    "Progress -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnProgressTimeline\", \"\", true, \"\", \"\", false, true))",
+    "Lecture Schedule -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnLectureSchedule\", \"\", true, \"\", \"\", false, true))",
+    "Mail -> https://gmail.vu.edu.pk",
+    "Notes -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnPersonalDiary\", \"\", true, \"\", \"\", false, true))",
+    "My Study Scheme -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnMyStudyScheme\", \"\", true, \"\", \"\", false, true))",
+    "My Studied Courses -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnMyStudiedCourses\", \"\", true, \"\", \"\", false, true))",
+    "e-ID Card -> /StudentServices/Registrar Office/PrintStudentECardView.aspx",
+    "Student Services -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnStudentServices\", \"\", true, \"\", \"\", false, true))",
+    "Course Selection -> javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(\"ctl00$lbtnCourseSelection\", \"\", true, \"\", \"\", false, true))",
+    "Contact Us -> http://www.vu.edu.pk/contact.aspx",
+    "Help -> https://www.vu.edu.pk/SupportSystem/",
+    "Virtual University Of Pakistan Federal Government University -> https://www.vu.edu.pk/"
+  ]
+}
