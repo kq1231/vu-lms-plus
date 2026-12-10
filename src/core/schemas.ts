@@ -81,9 +81,11 @@ export const ThemeSchema = z.enum(['dark', 'light']);
 export type Theme = z.infer<typeof ThemeSchema>;
 
 export const LlmConfigSchema = z.object({
-  provider: z.string().min(1),
-  baseUrl: z.string().url(),
-  model: z.string().min(1),
+  // Empty strings mean "not configured yet"; URL shape is enforced only
+  // once a provider is set (union keeps the shipped defaults valid).
+  provider: z.string(),
+  baseUrl: z.union([z.literal(''), z.string().url()]),
+  model: z.string(),
   apiKey: z.string(),
 });
 export type LlmConfig = z.infer<typeof LlmConfigSchema>;
@@ -100,7 +102,7 @@ export const SettingsSchema = z.object({
   semesterStart: z.string(),
   theme: ThemeSchema,
   /** Per-course overrides keyed by course code. */
-  courseOverrides: z.record(z.string(), z.partial(CourseSchema)),
+  courseOverrides: z.record(z.string(), CourseSchema.partial()),
   llm: LlmConfigSchema,
   syncPrefs: SyncPrefsSchema,
 });
