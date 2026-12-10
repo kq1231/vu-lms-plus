@@ -1,0 +1,7 @@
+node_modules/
+.output/
+.wxt/
+stats.html
+
+# Raw captures contain personal data; only sanitized fixtures are committed.
+fixtures/raw/
