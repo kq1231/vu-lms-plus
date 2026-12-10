@@ -11,3 +11,6 @@ fixtures/.private-terms.txt
 # Playwright artifacts
 test-results/
 playwright-report/
+
+# Machine-specific skill symlinks created by the skills installer
+.claude/
