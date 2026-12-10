@@ -7,3 +7,7 @@ stats.html
 # fixtures are committed.
 fixtures/raw/
 fixtures/.private-terms.txt
+
+# Playwright artifacts
+test-results/
+playwright-report/

@@ -12,7 +12,9 @@
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "test": "vitest run",
-    "check:fixtures": "node scripts/check-fixtures.mjs"
+    "check:fixtures": "node scripts/check-fixtures.mjs",
+    "test:ui": "npm run build && playwright test",
+    "test:ui:only": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
