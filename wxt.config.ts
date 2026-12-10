@@ -1,7 +1,11 @@
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
   srcDir: 'src',
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
   // Persistent Chromium profile for `npm run dev` so Abu stays logged in
   // between runs. Gitignored; never shipped.
   runner: {
