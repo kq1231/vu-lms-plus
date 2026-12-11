@@ -15,6 +15,13 @@ import { DEFAULT_SETTINGS, SettingsSchema } from '@/core/schemas';
 export const DARK_CLASS = 'vlp-dark';
 /** Elements whose own pixels must be inverted back. */
 export const REINVERT_CLASS = 'vlp-reinv';
+/**
+ * Set on <html> while the dark theme is on. Shadow-root UI (floating menu,
+ * overlay) cannot be reached by DARK_CSS, so their own styles read this
+ * inherited custom property to invert themselves back.
+ */
+export const REINVERT_VAR = '--vlp-reinvert';
+export const REINVERT_FILTER = 'invert(1) hue-rotate(180deg)';
 const STYLE_ID = 'vlp-dark-style';
 const SETTINGS_KEY = 'settings';
 
@@ -83,6 +90,8 @@ export function installDarkTheme(): () => void {
   const apply = (value: boolean): void => {
     enabled = value;
     root.classList.toggle(DARK_CLASS, value);
+    if (value) root.style.setProperty(REINVERT_VAR, REINVERT_FILTER);
+    else root.style.removeProperty(REINVERT_VAR);
   };
   // Assume dark until the stored setting arrives, to avoid a bright flash.
   apply(true);
@@ -106,5 +115,6 @@ export function installDarkTheme(): () => void {
     unsubscribe();
     style.remove();
     root.classList.remove(DARK_CLASS);
+    root.style.removeProperty(REINVERT_VAR);
   };
 }

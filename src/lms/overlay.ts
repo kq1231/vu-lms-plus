@@ -9,6 +9,7 @@
  * resource for vulms.vu.edu.pk; see wxt.config.ts). Verified against locally
  * served fixtures in e2e/skin.test.ts.
  */
+import { browser } from 'wxt/browser';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 
@@ -33,7 +34,8 @@ export async function createHomeOverlay(ctx: ContentScriptContext): Promise<Home
     name: 'vlp-overlay',
     position: 'inline',
     anchor: 'body',
-    css: overlayCss,
+    // Same bundled Roboto Mono as the floating menu, from the extension.
+    css: overlayCss.replace('__VLP_FONT_URL__', (browser.runtime.getURL as unknown as (path: string) => string)('fonts/roboto-mono.woff2')),
     onMount(uiContainer) {
       const root = document.createElement('div');
       root.className = 'vlp-overlay';

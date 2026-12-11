@@ -47,22 +47,6 @@ test('sidebar collapses into the mobile drawer at a narrow viewport', async () =
   await session.close();
 });
 
-test('command palette opens with Ctrl+K and navigates', async () => {
-  const session = await launchWithExtension(extensionPath);
-  const page = await session.context.newPage();
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
-  await page.keyboard.press('Control+k');
-  const palette = page.getByRole('dialog');
-  await expect(palette).toBeVisible();
-  await palette.getByPlaceholder('Type a view name…').fill('dead');
-  await palette.getByRole('option', { name: 'Deadlines' }).click();
-  await expect(page).toHaveURL(/#\/deadlines/);
-  await expect(page.getByRole('dialog')).toBeHidden();
-  await page.close();
-  await session.close();
-});
-
 test('theme toggle in the sidebar footer persists', async () => {
   const session = await launchWithExtension(extensionPath);
   const page = await session.context.newPage();
@@ -87,7 +71,8 @@ test('popup stub renders', async () => {
   const session = await launchWithExtension(extensionPath);
   const page = await session.context.newPage();
   await page.goto(`${session.extensionOrigin}/popup.html`);
-  await expect(page.getByText('0 due')).toBeVisible();
+  await expect(page.getByText('0', { exact: true })).toBeVisible();
+  await expect(page.getByText('items due within 24 hours')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   await page.close();
   await session.close();

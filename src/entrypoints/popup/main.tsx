@@ -1,7 +1,7 @@
 import '@fontsource-variable/roboto-mono';
 import '@/styles/dashboard.css';
 
-import { ExternalLinkIcon, SunIcon } from 'lucide-react';
+import { ExternalLinkIcon } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -40,8 +40,7 @@ function Popup() {
           {due === null ? '…' : due}
         </div>
         <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          <SunIcon className="size-3.5" aria-hidden />
-          due === 1 ? 'item due within 24 hours' : 'items due within 24 hours'
+          {due === 1 ? 'item due within 24 hours' : 'items due within 24 hours'}
         </div>
       </div>
       <Separator />

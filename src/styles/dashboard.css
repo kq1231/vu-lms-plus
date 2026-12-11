@@ -2,8 +2,8 @@
  * Theme CSS produced by shadcn (base color: zinc, Tailwind v4, cssVariables).
  * Values are verbatim from the shadcn registry (`ui.shadcn.com/r/colors/zinc.json`,
  * cssVarsV4) — the same data `npx shadcn@latest init` writes for this config.
- * The only local addition is the Inter font mapping (--font-sans) so the
- * bundled @fontsource-variable/inter is used; no CDN fonts.
+ * The only local addition is the Roboto Mono font mapping (--font-sans) so the
+ * bundled @fontsource-variable/roboto-mono is used; no CDN fonts.
  *
  * Dark mode: `.dark` class on <html> (stock shadcn strategy), applied from the
  * persisted `theme` setting in src/settings/useSettings.ts (dark is the default).
@@ -119,7 +119,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  /* Local addition: bundled Inter (@fontsource-variable/inter), no CDN fonts. */
+  /* Local addition: bundled Roboto Mono (@fontsource-variable/roboto-mono), no CDN fonts. */
   --font-sans: "Roboto Mono Variable", ui-monospace, monospace;
 }
 
@@ -131,6 +131,16 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 }
+
+/* Chromium injects an unlayered
+   `body { font-family: "Segoe UI", Tahoma, sans-serif; font-size: 75% }` into
+   extension pages; unlayered rules beat the `@layer base` one above, which
+   brought back the system font at 12px. Undo both, outside any layer. */
+html body {
+  font-family: var(--font-sans);
+  font-size: 100%;
+}
+
 
 /* Sidebar: no rail toggle (the header button toggles); eased, not linear. */
 [data-slot="sidebar-inner"],
