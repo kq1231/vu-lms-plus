@@ -218,7 +218,8 @@ const server = http.createServer(async (req, res) => {
     // --- listing pages: a direct GET without a postback redirects to Home ---
     const kindEntry = Object.entries(KIND_PATHS).find(([, p]) => lower === p.toLowerCase());
     if (kindEntry) {
-      const [, kind] = kindEntry;
+      // [kind, path] — the kind is the key, not the path.
+      const [kind] = kindEntry;
       requestLog.push({ method: req.method, path: urlPath, control: null, servedRoute: route });
       if (req.method !== 'GET' || !route || route.kind !== kind) {
         route = null;
