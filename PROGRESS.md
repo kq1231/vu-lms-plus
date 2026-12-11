@@ -12,7 +12,7 @@ Milestone status tracker. Executor: SLLM (GLM 5.3 Flash in Z Code). Plan owner: 
 | M3  | Sync engine                 | not started |
 | M4  | Dashboard                   | not started |
 | M5  | Skin and overlay            | done |
-| M5.5| Pure shadcn UI               | next — not started |
+| M5.5| Pure shadcn UI               | done |
 | M6  | Announcements with AI       | not started |
 | M7  | Cross-browser release prep  | not started |
 
@@ -81,9 +81,27 @@ Known limits (honest): courseHome cannot tell which lectures are *released* (all
 
 Verification (2026-12-10): `npm test` 49/49; `npm run compile` clean; `npm run build` OK; `npm run build:firefox` OK; `npm run test:ui` 10/10 (3 smoke + 7 skin); `npm run check:fixtures` OK; prod manifest content_scripts matches only `https://vulms.vu.edu.pk/*`, permissions only `storage`, WAR only dashboard.html for vulms; capture code absent from prod bundle. Screenshots in `docs/screenshots/m5-*.png`.
 
+## M5.5 — Pure shadcn UI (done 2026-12-11)
+
+- [x] M5.5.1 Toolchain: root `tsconfig.json` got explicit `baseUrl` + `paths` so the shadcn CLI resolves `@/` inside the repo (the earlier "CLI refuses WXT" was the CLI writing to a stray `CODING/src/` one level up — cleaned up); `npx shadcn@latest add @shadcn/… --overwrite` installed 27 components + `use-mobile` hook, replacing all 11 hand-written files; a no-overwrite dry-run reports "skip (identical)" for all 28 files (verbatim registry proof).
+- [x] M5.5.2 Theme: stock shadcn zinc (registry `cssVarsV4` OKLCH values, `.dark` class strategy, tw-animate-css) replaces the M1 indigo accent; Inter stays mapped via `--font-sans`; `<html>` follows the persisted `theme` setting through `ThemeBridge` (next-themes `forcedTheme`, dark default); skin `--vlp-*` tokens aligned.
+- [x] M5.5.3 Shell: real shadcn Sidebar (Provider/Header/Content/Footer/Group/Menu/MenuButton/Trigger/Inset/Rail) with the 7 views, Sheet mobile drawer below md, Ctrl/Cmd+B toggle, "VU LMS Plus — unofficial" identity in the header, theme DropdownMenu in the SidebarFooter (persisted); Ctrl/Cmd+K Command palette listing the 7 views.
+- [x] M5.5.4 Views: per-view shells (PageHeader + shared ViewEmpty Card+Badge+Button / ViewLoading Skeletons / ViewError Alert patterns); Settings persists semester start/end; popup rebuilt on Card/Badge/Button with a working Dashboard link.
+- [x] M5.5.5 Tests + screenshots: smoke tests cover desktop nav, mobile drawer at 390px, Ctrl+K palette and theme persistence; 13 m55-*.png screenshots (7 views dark 1280px, 2 dark 390px, drawer, palette, 2 light 1280px) reviewed — no overlap, no horizontal scroll, correct contrast.
+
+Verification (2026-12-11): `npm test` 104/104; `npm run compile` clean; `npm run build` OK; `npm run build:firefox` OK; `npm run test:ui` 13/13 (6 smoke + 7 skin); `npm run check:fixtures` OK; prod manifests (chrome + firefox) content_scripts matches only `https://vulms.vu.edu.pk/*`, permissions only `storage`, WAR only dashboard.html for vulms; dev build adds `http://localhost/*`; shadcn audit checklist walked; unused `@radix-ui/react-*` packages removed.
+
 ## Latest milestone report
 
-MILESTONE: M2  STATUS: done
+MILESTONE: M5.5  STATUS: done
+DONE: M5.5.1 real shadcn CLI toolchain (tsconfig paths fix; 27 components + use-mobile hook replace all hand-written files; dry-run "skip (identical)" proof) | M5.5.2 stock zinc theme + ThemeBridge (persisted theme drives html class + Toaster; skin tokens aligned) | M5.5.3 real Sidebar shell (mobile Sheet drawer, Ctrl/Cmd+B, theme menu in footer, unofficial identity) + Ctrl/Cmd+K command palette | M5.5.4 view shells (PageHeader, ViewEmpty/ViewLoading/ViewError), working Settings dates, popup on shadcn primitives | M5.5.5 smoke tests (desktop nav, 390px drawer, palette, theme persistence) + 13 reviewed screenshots
+NOT DONE / DEVIATIONS: the CLI's CSS updater was deliberately not applied to dashboard.css (it would inject a legacy Tailwind-v3 HSL sidebar block keyed on the old `--sidebar-background` name; the v4 sidebar tokens were already present from registry data) — documented in DECISIONS.md; empty states compose Card+Badge+Button per the brief instead of the newer `Empty` primitive (not in the brief's component list)
+VERIFIED: test 104/104 | compile clean | build ok (chrome) | build:firefox ok | test:ui 13/13 (6 smoke + 7 skin) | check:fixtures ok | prod manifests vulms-only, storage only, WAR dashboard.html vulms-only; dev build adds http://localhost/* | all 28 registry files byte-identical (`npx shadcn@latest add --dry-run` → "skip (identical)") | screenshots in docs/screenshots/m55-*.png
+UNVERIFIED ASSUMPTIONS STILL OPEN: live-site behaviour of the Home overlay (M5, unchanged); Sidebar's cookie-based collapse state on chrome-extension origins is not asserted by tests (cosmetic)
+DECISIONS I NEED FROM ABU: none
+NEXT MILESTONE READY TO START: yes — M3 (sync engine)
+
+Previous (M2): parsers, sync rules, categorize, planner (104 tests).
 DONE: M2.1 fixtures guard VALUE-only fix + clean regeneration; M2.2 parsers (home/quizzes/assignments/gdb/courseHome/announcements + login & unrecognised detectors) tested against the sanitized fixtures; M2.3 sync rules (§4.3 upsert, dateHistory, done→pending block, firstSeen, no-wipe); M2.4 categorize (buckets, urgency, 24h badge, archive, Do/Attend/Exams/Know); M2.5 planner (pacing, spread, catch-up with frozen days, detection proposal, overrides with drift notices, semester projection); M2.6 schema/date extensions
 VERIFIED: test 104/104 | compile clean | build ok (chrome) | build:firefox ok | check:fixtures ok | prod manifests vulms-only | fixtures/raw untouched & unstaged
 UNVERIFIED: live-site parse behaviour beyond the captured pages (quiz attempt page, GDB detail, assignment submit page, Load More announcements, exam pages — none captured); lblCurrentLessonNo semantics
