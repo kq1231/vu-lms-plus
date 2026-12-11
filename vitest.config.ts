@@ -8,6 +8,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
+    setupFiles: ['src/core/dom.test-setup.ts'],
     exclude: ['e2e/**', 'node_modules/**', '.output/**', '.wxt/**'],
   },
 });

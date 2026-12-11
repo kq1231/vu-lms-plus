@@ -3,6 +3,7 @@
  * Chromium (extensions require a headed persistent context).
  */
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { DEFAULT_SETTINGS } from '../src/core/schemas';
 
 export interface ExtensionSession {
   context: BrowserContext;
@@ -64,7 +65,7 @@ export async function setSkinStorage(
       theme: storage.theme ?? 'dark',
       courseOverrides: {},
       llm: { provider: '', baseUrl: '', model: '', apiKey: '' },
-      syncPrefs: { intervalMinutes: 0, syncOnOpen: false },
+      syncPrefs: { intervalMinutes: 180, syncOnOpen: false, requestDelayMs: 350 },
     };
     const writes: Record<string, unknown> = { settings };
     if (storage.classicView !== undefined) writes.classicView = storage.classicView;
@@ -72,6 +73,54 @@ export async function setSkinStorage(
     /* eslint-enable @typescript-eslint/no-explicit-any */
   }, storage);
   await page.close();
+}
+
+/** Write a partial `settings` record (merged over what is stored). */
+export async function writeSettings(
+  session: ExtensionSession,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  const page: Page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  await page.evaluate(([patch, defaults]) => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const chromeApi = (window as any).chrome;
+    return chromeApi.storage.local.get('settings').then((stored: Record<string, unknown>) => {
+      // Settings are only persisted after the first change: merge over defaults.
+      const base = (stored['settings'] as object | undefined) ?? defaults;
+      const merged = { ...base, ...patch };
+      return chromeApi.storage.local.set({ settings: merged });
+    });
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+  }, [patch, DEFAULT_SETTINGS] as const);
+  await page.close();
+}
+
+/** Read a raw storage key through an extension page. */
+export async function readStorage(session: ExtensionSession, key: string): Promise<unknown> {
+  const page: Page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  const value = await page.evaluate((key) => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const chromeApi = (window as any).chrome;
+    return chromeApi.storage.local.get(key).then((stored: Record<string, unknown>) => stored[key]);
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+  }, key);
+  await page.close();
+  return value;
+}
+
+/** Read the toolbar badge through the background service worker. */
+export async function readBadge(session: ExtensionSession): Promise<{ text: string; color: string }> {
+  const worker = session.context.serviceWorkers().at(-1);
+  if (!worker) throw new Error('no background service worker found');
+  return worker.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const chromeApi = (globalThis as any).chrome;
+    const text = await chromeApi.action.getBadgeText({});
+    const color = await chromeApi.action.getBadgeBackgroundColor({});
+    return { text, color: color?.color ?? '' };
+  });
 }
 
 export async function htmlClasses(page: Page): Promise<string> {

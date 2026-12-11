@@ -1,10 +1,12 @@
 /**
- * DOM adapter: the only file in src/core that imports a DOM implementation
- * (linkedom, for tests/Node). Parsers accept PDocument, so the sync engine
- * (M3) can hand them a real browser document instead — nothing else in
- * src/core touches DOM APIs.
+ * DOM adapter: the only file in src/core that knows about DOM
+ * implementations. Parsers accept PDocument, so the sync engine hands them a
+ * real browser document — nothing else in src/core touches DOM APIs.
+ *
+ * src/core must not import a DOM library statically: linkedom is Node-only
+ * and crashes the browser content script when bundled. Node (Vitest) injects
+ * it with setHtmlParser (see dom.test-setup.ts); the browser uses DOMParser.
  */
-import { parseHTML } from 'linkedom';
 
 /** A child node: element (nodeType 1) or text (nodeType 3); comments ignored. */
 export interface PChild {
@@ -31,9 +33,22 @@ export interface PDocument {
   readonly body: PElement | null;
 }
 
-/** Parse an HTML string with linkedom. Use in Node/tests; M3 passes its own document. */
+export type HtmlParser = (html: string) => PDocument;
+
+let injectedParser: HtmlParser | null = null;
+
+/** Node/tests only: register an HTML parser (linkedom). Ignored in browsers. */
+export function setHtmlParser(parser: HtmlParser): void {
+  injectedParser = parser;
+}
+
+/** Parse an HTML string: the browser's DOMParser, or the injected one in Node. */
 export function parseHtml(html: string): PDocument {
-  return parseHTML(html).document as unknown as PDocument;
+  if (typeof DOMParser !== 'undefined') {
+    return new DOMParser().parseFromString(html, 'text/html') as unknown as PDocument;
+  }
+  if (!injectedParser) throw new Error('No HTML parser available: call setHtmlParser() in Node');
+  return injectedParser(html);
 }
 
 /** Collapse all whitespace runs and trim. LMS markup is full of tabs/newlines. */
