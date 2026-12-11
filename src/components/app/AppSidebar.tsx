@@ -30,7 +30,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
+          <div className="text-muted-foreground flex size-8 shrink-0 items-center justify-center">
             <GraduationCapIcon />
           </div>
           <div className="min-w-0 leading-tight">
