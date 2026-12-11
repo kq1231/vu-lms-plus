@@ -1,7 +1,7 @@
 /*
  * Styles for the Home overlay ("Dashboard view" on Home.aspx).
  * Injected inside the overlay's shadow root; LMS CSS cannot leak in.
- * __VLP_FONT_URL__ is replaced with the bundled Roboto Mono URL in overlay.ts.
+ * __VLP_FONT_URL__ is replaced with the bundled JetBrains Mono URL in overlay.ts.
  */
 
 @font-face {

@@ -1,4 +1,5 @@
-import '@fontsource-variable/roboto-mono';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/merriweather';
 import '@/styles/dashboard.css';
 
 import { StrictMode } from 'react';

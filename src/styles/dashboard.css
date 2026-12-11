@@ -1,9 +1,7 @@
 /*
- * Theme CSS produced by shadcn (base color: zinc, Tailwind v4, cssVariables).
- * Values are verbatim from the shadcn registry (`ui.shadcn.com/r/colors/zinc.json`,
- * cssVarsV4) — the same data `npx shadcn@latest init` writes for this config.
- * The only local addition is the Roboto Mono font mapping (--font-sans) so the
- * bundled @fontsource-variable/roboto-mono is used; no CDN fonts.
+ * Theme CSS: zinc neutrals with orange chart colours and radius 0, from shadcn
+ * theme preset b4ZVXjKtfd (Tailwind v4, cssVariables). Bundled fonts from the
+ * same preset (@fontsource-variable/jetbrains-mono, merriweather); no CDN fonts.
  *
  * Dark mode: `.dark` class on <html> (stock shadcn strategy), applied from the
  * persisted `theme` setting in src/settings/useSettings.ts (dark is the default).
@@ -14,7 +12,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0rem;
+  --radius: 0;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -33,11 +31,11 @@
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
   --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.871 0.006 286.286);
-  --chart-2: oklch(0.552 0.016 285.938);
-  --chart-3: oklch(0.442 0.017 285.786);
-  --chart-4: oklch(0.37 0.013 285.805);
-  --chart-5: oklch(0.274 0.006 286.033);
+  --chart-1: oklch(0.837 0.128 66.29);
+  --chart-2: oklch(0.705 0.213 47.604);
+  --chart-3: oklch(0.646 0.222 41.116);
+  --chart-4: oklch(0.553 0.195 38.402);
+  --chart-5: oklch(0.47 0.157 37.304);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
   --sidebar-primary: oklch(0.21 0.006 285.885);
@@ -67,11 +65,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.871 0.006 286.286);
-  --chart-2: oklch(0.552 0.016 285.938);
-  --chart-3: oklch(0.442 0.017 285.786);
-  --chart-4: oklch(0.37 0.013 285.805);
-  --chart-5: oklch(0.274 0.006 286.033);
+  --chart-1: oklch(0.837 0.128 66.29);
+  --chart-2: oklch(0.705 0.213 47.604);
+  --chart-3: oklch(0.646 0.222 41.116);
+  --chart-4: oklch(0.553 0.195 38.402);
+  --chart-5: oklch(0.47 0.157 37.304);
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -120,7 +118,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   /* Local addition: bundled Roboto Mono (@fontsource-variable/roboto-mono), no CDN fonts. */
-  --font-sans: "Roboto Mono Variable", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --font-heading: "Merriweather Variable", serif;
 }
 
 @layer base {

@@ -28,7 +28,7 @@ export default defineConfig({
     // Exposed to the LMS origin only; localhost added for dev builds below.
     web_accessible_resources: [
       {
-        resources: ['dashboard.html', 'fonts/roboto-mono.woff2'],
+        resources: ['dashboard.html', 'fonts/jetbrains-mono.woff2'],
         matches: ['https://vulms.vu.edu.pk/*'],
       },
     ],

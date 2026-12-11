@@ -34,8 +34,8 @@ export async function createHomeOverlay(ctx: ContentScriptContext): Promise<Home
     name: 'vlp-overlay',
     position: 'inline',
     anchor: 'body',
-    // Same bundled Roboto Mono as the floating menu, from the extension.
-    css: overlayCss.replace('__VLP_FONT_URL__', (browser.runtime.getURL as unknown as (path: string) => string)('fonts/roboto-mono.woff2')),
+    // Same bundled JetBrains Mono as the floating menu, from the extension.
+    css: overlayCss.replace('__VLP_FONT_URL__', (browser.runtime.getURL as unknown as (path: string) => string)('fonts/jetbrains-mono.woff2')),
     onMount(uiContainer) {
       const root = document.createElement('div');
       root.className = 'vlp-overlay';
