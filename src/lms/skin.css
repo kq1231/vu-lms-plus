@@ -8,8 +8,8 @@
  * positively identified never gets the classes, so none of these rules can
  * touch it. The "Classic view" switch removes the classes entirely.
  *
- * COLOURS: same tokens as src/styles/dashboard.css (zinc palette, indigo
- * accent), exposed here as --vlp-* variables. Dark is the default;
+ * COLOURS: same tokens as src/styles/dashboard.css (stock shadcn zinc theme),
+ * exposed here as --vlp-* variables. Dark is the default;
  * `vlp-light` follows the dashboard's theme setting.
  *
  * PAGE TREATMENT (which pages get layout changes vs theme colours only):
@@ -42,7 +42,7 @@
 /* ---------------------------------------------------------------- tokens */
 
 html.vlp-skin.vlp-dark {
-  /* Same values as src/styles/dashboard.css .dark */
+  /* Same values as src/styles/dashboard.css .dark (shadcn zinc) */
   --vlp-bg: oklch(0.141 0.005 285.823);
   --vlp-fg: oklch(0.985 0 0);
   --vlp-card: oklch(0.21 0.006 285.885);
@@ -52,16 +52,16 @@ html.vlp-skin.vlp-dark {
   --vlp-input-bg: oklch(0.19 0.006 285.9);
   --vlp-secondary: oklch(0.274 0.006 286.033);
   --vlp-secondary-fg: oklch(0.985 0 0);
-  --vlp-border: oklch(1 0 0 / 12%);
-  --vlp-primary: oklch(0.623 0.19 277.3);
-  --vlp-primary-fg: oklch(0.985 0 0);
-  --vlp-ring: oklch(0.623 0.19 277.3);
+  --vlp-border: oklch(1 0 0 / 10%);
+  --vlp-primary: oklch(0.92 0.004 286.32);
+  --vlp-primary-fg: oklch(0.21 0.006 285.885);
+  --vlp-ring: oklch(0.552 0.016 285.938);
   --vlp-destructive: oklch(0.704 0.191 22.216);
   color-scheme: dark;
 }
 
 html.vlp-skin.vlp-light {
-  /* Same values as src/styles/dashboard.css :root (light) */
+  /* Same values as src/styles/dashboard.css :root (shadcn zinc, light) */
   --vlp-bg: oklch(1 0 0);
   --vlp-fg: oklch(0.141 0.005 285.823);
   --vlp-card: oklch(1 0 0);
@@ -72,9 +72,9 @@ html.vlp-skin.vlp-light {
   --vlp-secondary: oklch(0.967 0.001 286.375);
   --vlp-secondary-fg: oklch(0.21 0.006 285.885);
   --vlp-border: oklch(0.92 0.004 286.32);
-  --vlp-primary: oklch(0.541 0.19 276.935);
+  --vlp-primary: oklch(0.21 0.006 285.885);
   --vlp-primary-fg: oklch(0.985 0 0);
-  --vlp-ring: oklch(0.541 0.19 276.935);
+  --vlp-ring: oklch(0.705 0.015 286.067);
   --vlp-destructive: oklch(0.577 0.245 27.325);
   color-scheme: light;
 }
