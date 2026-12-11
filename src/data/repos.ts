@@ -2,7 +2,7 @@
  * Thin, typed repositories over the Dexie tables. Repositories are the only
  * data access the UI is allowed to use; they validate writes with zod.
  */
-import { CourseSchema, ItemSchema, type Course, type Item } from '@/core/schemas';
+import { AnnouncementSchema, CourseSchema, ItemSchema, type Announcement, type Course, type Item } from '@/core/schemas';
 import { db } from './db';
 
 // --- Courses ---
@@ -42,4 +42,18 @@ export function getItem(id: string): Promise<Item | undefined> {
 }
 
 // --- Announcements ---
-// (Populated in M6; repositories added there. Table exists from M1.)
+
+export function listAnnouncementsForCourse(courseCode: string): Promise<Announcement[]> {
+  return db.announcements.where('courseCode').equals(courseCode).toArray();
+}
+
+export function listAnnouncements(): Promise<Announcement[]> {
+  return db.announcements.toArray();
+}
+
+/** Insert or update a batch of announcements; validates each row. */
+export async function upsertAnnouncements(list: Announcement[]): Promise<number> {
+  const parsed = list.map((a) => AnnouncementSchema.parse(a));
+  await db.announcements.bulkPut(parsed);
+  return parsed.length;
+}
