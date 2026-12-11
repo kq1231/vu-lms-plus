@@ -37,7 +37,9 @@ export function CommandPalette() {
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <SearchIcon data-icon="inline-start" />
         <span className="hidden sm:inline">Search views</span>
-        <span className="text-muted-foreground text-xs">Ctrl K</span>
+        <kbd className="bg-muted text-muted-foreground pointer-events-none ml-1 inline-flex h-5 items-center justify-center self-center px-1.5 text-[10px] leading-none font-medium">
+          Ctrl K
+        </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Go to a view">
         <CommandInput placeholder="Type a view name…" />

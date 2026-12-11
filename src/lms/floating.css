@@ -4,18 +4,26 @@
  * imported as a raw string (?inline) and injected as a <style> tag there.
  */
 
+@font-face {
+  font-family: "VLP Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("__VLP_FONT_URL__") format("woff2");
+}
+
 .vlp-root {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 2147483647;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", "SF Mono", monospace;
+  font-family: "VLP Mono", ui-monospace, Consolas, monospace;
 }
 
 .vlp-fab {
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid rgb(255 255 255 / 0.14);
   background: #18181b;
   color: #fafafa;
@@ -39,7 +47,7 @@
   background: #18181b;
   color: #fafafa;
   border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
   padding: 6px;
   display: none;
@@ -67,7 +75,7 @@
   color: #e4e4e7;
   font-size: 13px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   text-align: left;
 }

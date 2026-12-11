@@ -12,6 +12,7 @@
  *  - Capture page: dev builds only, dynamically imported so it is
  *    tree-shaken from production.
  */
+import { browser } from 'wxt/browser';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 
@@ -40,7 +41,8 @@ export async function mountFloatingUi(
     name: 'vlp-floating',
     position: 'inline',
     anchor: 'body',
-    css: floatingCss,
+    // The bundled Roboto Mono, loaded from the extension for the menu's shadow root.
+    css: floatingCss.replace('__VLP_FONT_URL__', browser.runtime.getURL('fonts/roboto-mono.woff2')),
     onMount(uiContainer) {
       const root = document.createElement('div');
       root.className = 'vlp-root';
