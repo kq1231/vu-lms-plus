@@ -161,7 +161,7 @@ html body {
 [data-slot="alert"], [data-slot="accordion-trigger"], [data-slot="sidebar"],
 [data-slot="sidebar-gap"], [data-slot="sidebar-inner"], [data-slot="sidebar-menu-button"],
 [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="command"],
-[data-slot="sheet-content"], [data-slot="switch"], [data-slot="progress"], [data-slot="table"],
+[data-slot="sheet-content"], [data-slot="progress"], [data-slot="table"],
 [data-slot="scroll-area"] > div, [data-slot="tooltip-content"], kbd, [role="status"] {
   border-radius: 0 !important;
 }
