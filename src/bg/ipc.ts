@@ -7,7 +7,7 @@ import { browser } from 'wxt/browser';
 
 import { encodeOpenPageCommand, type LmsPageKind } from '@/core/sync/protocol';
 
-import { forgetTab, originOfTab, registeredTabIds } from './lmsTabs';
+import { forgetTab, lastKnownOrigin, originOfTab, registeredTabIds } from './lmsTabs';
 
 /** Send to one tab; false when the tab has no content script (stale). */
 export async function sendToTab(tabId: number, message: unknown): Promise<unknown | false> {
@@ -32,9 +32,9 @@ export async function sendToAnyLmsTab(message: unknown): Promise<{ tabId: number
 }
 
 /** Open the LMS Home in a new tab (also used for the sign-in flow). */
-export async function openLmsTab(url = 'https://vulms.vu.edu.pk/Home.aspx'): Promise<number | null> {
+export async function openLmsTab(path = '/Home.aspx'): Promise<number | null> {
   try {
-    const tab = await browser.tabs.create({ url, active: true });
+    const tab = await browser.tabs.create({ url: `${await lastKnownOrigin()}${path}`, active: true });
     return tab.id ?? null;
   } catch (err) {
     console.warn('[vlp] could not open LMS tab', err);
@@ -49,18 +49,18 @@ export async function openLmsTab(url = 'https://vulms.vu.edu.pk/Home.aspx'): Pro
  */
 export async function openLmsPage(courseCode: string, kind: LmsPageKind): Promise<{ ok: boolean }> {
   const command = encodeOpenPageCommand({ c: courseCode, k: kind });
+  const home = `${await lastKnownOrigin()}/Home.aspx`;
   const ids = await registeredTabIds();
   for (const tabId of ids.reverse()) {
-    const base = `${await originOfTab(tabId)}/Home.aspx`;
     try {
-      await browser.tabs.update(tabId, { url: `${base}${command}`, active: true });
+      await browser.tabs.update(tabId, { url: `${await originOfTab(tabId)}/Home.aspx${command}`, active: true });
       return { ok: true };
     } catch {
       await forgetTab(tabId);
     }
   }
   try {
-    await browser.tabs.create({ url: `https://vulms.vu.edu.pk/Home.aspx${command}`, active: true });
+    await browser.tabs.create({ url: `${home}${command}`, active: true });
     return { ok: true };
   } catch {
     return { ok: false };

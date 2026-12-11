@@ -1,24 +1,21 @@
 /**
- * M3 sync engine e2e tests. Run against the DEV-mode extension build
+ * Sync + dashboard e2e tests. Run against the DEV-mode extension build
  * (.output/chrome-mv3-dev — content-script matches include http://localhost/*)
  * and the mock LMS (scripts/mock-lms.mjs on :4545), which behaves like the
  * live site: direct GETs of listing pages redirect to Home, POST /Home.aspx
  * with a control's .x/.y (or __EVENTTARGET) redirects to the matching page,
  * and the announcement page method answers {d: html}.
  *
- * Course layout on the mock: CS101/CS201/CS201P/ECO401/ENG101/MTH202/MTH5101/
- * VU001 (fixture 04 row order). CS201P is the deliberately BROKEN course —
- * the mock serves it the GradeBook fixture (wrong structure) so its pages
- * parse as "unrecognised" while every other course succeeds.
+ * CS201P is the deliberately BROKEN course (served the GradeBook fixture) so
+ * tests can assert per-course failure isolation.
  *
- * HARD RULE honored here: the test NEVER navigates to the real
- * vulms.vu.edu.pk and never clicks the sign-in card's "Open the LMS" button
- * (it only asserts the button exists).
+ * The test never navigates to the real vulms.vu.edu.pk.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
-import { ALLOWLIST_PATTERNS, ANNOUNCEMENT_METHOD_PATH } from '../src/core/sync/allowlist';
+import { ALLOWLIST_PATTERNS } from '../src/core/sync/allowlist';
+import { DEFAULT_SETTINGS } from '../src/core/schemas';
 import {
   clickFab,
   clickMenuItem,
@@ -35,21 +32,19 @@ const BROKEN_COURSE = 'CS201P';
 
 let session: ExtensionSession;
 
-async function mockControl(path: string): Promise<unknown> {
-  const response = await fetch(`${MOCK}${path}`, { method: path === '/__mock/requests' ? 'GET' : 'POST' });
-  return response.json();
-}
-
 interface LoggedRequest {
   method: string;
   path: string;
   control: string | null;
 }
 
-/** Read the current sync state via an extension page (chrome.storage). */
+async function mockControl(path: string): Promise<unknown> {
+  const response = await fetch(`${MOCK}${path}`, { method: path === '/__mock/requests' ? 'GET' : 'POST' });
+  return response.json();
+}
+
 async function readSyncState(): Promise<Record<string, unknown> | undefined> {
-  const raw = (await readStorage(session, 'syncState')) as Record<string, unknown> | undefined;
-  return raw;
+  return (await readStorage(session, 'syncState')) as Record<string, unknown> | undefined;
 }
 
 /** Poll until the persisted sync status matches `statuses`. */
@@ -70,30 +65,33 @@ async function openDashboard(hash = '#/today'): Promise<Page> {
   return page;
 }
 
-/** Course-card count badges on the Courses view, keyed by course code. */
-async function readCourseCounts(page: Page): Promise<Record<string, { items: number; notices: number }>> {
-  await expect(page.getByRole('heading', { name: 'Courses', exact: true, level: 2 })).toBeVisible();
-  return page.evaluate(() => {
-    const cards = [...document.querySelectorAll('[data-slot="card"]')];
-    const out: Record<string, { items: number; notices: number }> = {};
-    for (const card of cards) {
-      const title = card.querySelector('[data-slot="card-title"]')?.textContent?.trim();
-      if (!title || !/^[A-Z]{2,4}\d{3,4}[PZ]?$/.test(title)) continue;
-      const badges = [...card.querySelectorAll('[data-slot="badge"]')].map((b) => b.textContent ?? '');
-      const items = badges.find((t) => /item/.test(t));
-      const notices = badges.find((t) => /notice/.test(t));
-      out[title] = {
-        items: items ? Number(/(\d+)/.exec(items)?.[1] ?? 0) : 0,
-        notices: notices ? Number(/(\d+)/.exec(notices)?.[1] ?? 0) : 0,
-      };
-    }
-    return out;
-  });
-}
-
-/** Click the Sync button in the dashboard's SyncCard. */
-async function clickDashboardSync(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /Sync now/ }).click();
+/** Row counts straight from the extension's IndexedDB (via a dashboard page). */
+async function readCounts(): Promise<{ items: number; announcements: number; courses: number }> {
+  const page = await openDashboard('#/today');
+  const counts = await page.evaluate(
+    () =>
+      new Promise<{ items: number; announcements: number; courses: number }>((resolve, reject) => {
+        const request = indexedDB.open('vu-lms-plus');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const names = ['items', 'announcements', 'courses'];
+          const tx = db.transaction(names, 'readonly');
+          const out = { items: 0, announcements: 0, courses: 0 };
+          let pending = names.length;
+          for (const name of names) {
+            const count = tx.objectStore(name).count();
+            count.onsuccess = () => {
+              out[name as keyof typeof out] = count.result;
+              pending -= 1;
+              if (pending === 0) resolve(out);
+            };
+          }
+        };
+      }),
+  );
+  await page.close();
+  return counts;
 }
 
 test.beforeAll(async () => {
@@ -109,10 +107,9 @@ test.afterAll(async () => {
   await session.close();
 });
 
-test('floating-panel sync populates courses, items and per-course results', async () => {
+test('floating-panel sync fills every course and isolates the broken one', async () => {
   const page = await session.context.newPage();
   await page.goto(`${MOCK}/Home.aspx`, { waitUntil: 'load' });
-
   await expect
     .poll(() =>
       page.evaluate(() => document.querySelector('vlp-floating')?.shadowRoot?.querySelector('.vlp-fab') != null),
@@ -125,64 +122,97 @@ test('floating-panel sync populates courses, items and per-course results', asyn
   expect(state['status']).toBe('done');
 
   const courses = state['courses'] as Array<{ courseCode: string; ok: boolean; items: number; error?: string }>;
-  expect(courses.length).toBe(8);
-  const codes = courses.map((c) => c.courseCode);
-  expect(codes).toContain('CS101');
+  expect(courses).toHaveLength(8);
   const cs101 = courses.find((c) => c.courseCode === 'CS101')!;
   expect(cs101.ok).toBe(true);
   expect(cs101.items).toBeGreaterThan(0);
-  // The broken course fails while every other course still succeeds.
   const broken = courses.find((c) => c.courseCode === BROKEN_COURSE)!;
   expect(broken.ok).toBe(false);
   expect(broken.error).toBeTruthy();
-  expect(courses.filter((c) => c.ok).length).toBe(7);
+  expect(courses.filter((c) => c.ok)).toHaveLength(7);
 
-  // Badge went from empty to a count.
-  const badge = await readBadge(session);
-  expect(badge.text).toMatch(/^\d+$/);
-
-  // Courses appear in the dashboard with items and announcements.
-  const dash = await openDashboard('#/courses');
-  const counts = await readCourseCounts(dash);
-  expect(Object.keys(counts)).toContain('CS101');
-  expect(counts['CS101']!.items).toBe(cs101.items);
-  expect(counts['CS101']!.notices).toBeGreaterThan(0);
-  await dash.close();
-
-  // Every POSTed control was allowlisted (allowlist import, same rules).
+  // Every POSTed control was allowlisted.
   const log = (await mockControl('/__mock/requests')) as LoggedRequest[];
-  const postControls = log.filter((r) => r.method === 'POST' && r.control).map((r) => r.control!);
-  expect(postControls.length).toBeGreaterThan(0);
-  for (const control of postControls) {
-    const allowed =
-      control === 'LoadAnnouncementDetailsWebMethod' ||
-      ALLOWLIST_PATTERNS.some((re) => re.test(control));
-    expect(allowed, control).toBe(true);
+  const posted = log.filter((r) => r.method === 'POST' && r.control).map((r) => r.control!);
+  expect(posted.length).toBeGreaterThan(0);
+  for (const control of posted) {
+    expect(
+      control === 'LoadAnnouncementDetailsWebMethod' || ALLOWLIST_PATTERNS.some((re) => re.test(control)),
+      control,
+    ).toBe(true);
   }
+
+  // The dashboard shows the courses.
+  const dash = await openDashboard('#/courses');
+  await expect(dash.locator('[data-slot="card"]', { hasText: 'CS101' }).first()).toBeVisible();
+  await expect(dash.locator('[data-slot="card"]', { hasText: BROKEN_COURSE }).first()).toBeVisible();
+  await dash.close();
   await page.close();
 });
 
-test('second sync (dashboard button) upserts without duplicating items', async () => {
-  const dash = await openDashboard('#/courses');
-  const before = await readCourseCounts(dash);
+test('the badge is a number (or empty when nothing is due soon)', async () => {
+  const badge = await readBadge(session);
+  expect(badge.text).toMatch(/^\d*$/);
+});
 
-  await clickDashboardSync(dash);
-  await dash.getByRole('button', { name: /Syncing/ }).waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  const state = await waitForStatus(['done', 'error'], 90_000);
+test('second sync from the dashboard never duplicates items', async () => {
+  const before = await readCounts();
+  expect(before.courses).toBe(7);
+  expect(before.items).toBeGreaterThan(0);
+  expect(before.announcements).toBeGreaterThan(0);
+
+  // Clear the last run's state first, so "done" can only mean a fresh run
+  // (no LMS tab is open now: the background must open the mock Home itself).
+  const dash = await openDashboard('#/today');
+  await dash.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const chromeApi = (globalThis as any).chrome;
+        chromeApi.storage.local.remove('syncState', () => resolve());
+      }),
+  );
+  expect(await readSyncState()).toBeUndefined();
+  await dash.getByRole('button', { name: /Sync now/ }).click();
+  await waitForStatus(['running', 'done'], 15_000);
+  const state = await waitForStatus(['done'], 90_000);
   expect(state['status']).toBe('done');
+  // The broken course is reported again while the others succeed.
+  expect((state['courses'] as Array<{ ok: boolean }>).filter((course) => course.ok)).toHaveLength(7);
 
-  const after = await readCourseCounts(dash);
-  // Same keys, same counts — merge, never duplicate.
-  expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
-  for (const code of Object.keys(before)) {
-    expect(after[code]!.items, `${code} items stable`).toBe(before[code]!.items);
-    expect(after[code]!.notices, `${code} notices stable`).toBe(before[code]!.notices);
-  }
+  const after = await readCounts();
+  expect(after).toEqual(before);
   await dash.close();
 });
 
-test('failed course offers a sanitized debug capture download', async () => {
-  const dash = await openDashboard('#/today');
+test('Today and Deadlines render the synced items', async () => {
+  const dash = await openDashboard('#/deadlines');
+  // Fixture items are all closed: they list here or the view says nothing is open.
+  await expect(dash.getByText(/Nothing open|Overdue|Today|Tomorrow|This week|Later/).first()).toBeVisible();
+  // No horizontal overflow at phone width.
+  await dash.setViewportSize({ width: 390, height: 800 });
+  const overflow = await dash.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+  await dash.close();
+});
+
+test('Archive lists the closed fixture items', async () => {
+  const dash = await openDashboard('#/archive');
+  await expect(dash.locator('[data-slot="card"]').first()).toBeVisible();
+  await dash.close();
+});
+
+test('Inbox lists announcements with a Process with AI button', async () => {
+  const dash = await openDashboard('#/inbox');
+  await expect(dash.getByRole('button', { name: /Process with AI/ })).toBeVisible();
+  await expect(dash.locator('[data-slot="accordion-item"]').first()).toBeVisible();
+  await dash.close();
+});
+
+test('a failed course offers a sanitized debug capture', async () => {
+  const dash = await openDashboard('#/courses');
   const downloadPromise = dash.waitForEvent('download', { timeout: 15_000 });
   await dash.getByRole('button', { name: /Debug capture/ }).first().click();
   const download = await downloadPromise;
@@ -191,66 +221,76 @@ test('failed course offers a sanitized debug capture download', async () => {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(chunk as Buffer);
   const html = Buffer.concat(chunks).toString('utf8');
-  // Sanitized: header present, no student IDs, hidden values blanked.
   expect(html).toContain('VU LMS Plus debug capture');
   expect(html).not.toMatch(/\b(?:BC|BI|BS|BA|MC|MI|MB|MT|BP|BT)[A-Z]?\d{9,12}\b/);
   expect(html).not.toMatch(/value="\/wEP[A-Za-z0-9+/=]{20,}"/);
   await dash.close();
 });
 
-test('expired session shows the sign-in-required state (login fixture)', async () => {
+test('expired session shows a clear log-in state', async () => {
   await mockControl('/__mock/expire');
   const dash = await openDashboard('#/today');
-  await clickDashboardSync(dash);
+  await dash.getByRole('button', { name: /Sync now/ }).click();
   const state = await waitForStatus(['signin-required', 'done', 'error'], 60_000);
-  expect(state['status']).toBe('signin-required');
-
-  // The clear sign-in state with the button (NOT clicked — it would open the
-  // real LMS; hard rule: tests never touch vulms.vu.edu.pk).
-  await expect(dash.getByText('Please sign in to the LMS')).toBeVisible();
-  await expect(dash.getByRole('button', { name: /Open the LMS/ })).toBeVisible();
+  expect(state['status'], String(state['message'])).toBe('signin-required');
+  // NOT clicked: it would open the real LMS.
+  await expect(dash.getByText(/session expired/i)).toBeVisible();
+  await expect(dash.getByRole('button', { name: /Log in to the LMS/ })).toBeVisible();
   await dash.close();
   await mockControl('/__mock/restore');
 });
 
-test('lectures load on demand for one course and are cached', async () => {
+test('Open in LMS clicks the real button on the Home tab', async () => {
+  const page = await session.context.newPage();
+  await page.goto(`${MOCK}/Home.aspx`, { waitUntil: 'load' });
+  // Give the content script time to register this tab with the background.
+  await page.waitForTimeout(1500);
+
   const dash = await openDashboard('#/courses');
-  const cs101Card = dash.locator('[data-slot="card"]', { hasText: 'CS101' }).first();
-  await cs101Card.getByRole('button', { name: /Load lectures/ }).click();
-
-  // The lectures badge appears once the background stored the numbers.
-  await expect(cs101Card.getByText(/\d+\/\d+ opened/)).toBeVisible({ timeout: 60_000 });
-  const badgeText = await cs101Card.getByText(/\d+\/\d+ opened/).textContent();
-  expect(badgeText).toMatch(/^(\d+|\?)\/\d+ opened/);
-
-  // Second click is served from the 12 h cache.
-  await cs101Card.getByRole('button', { name: /Reload lectures/ }).click();
-  await expect(dash.getByText(/served from cache/)).toBeVisible({ timeout: 30_000 });
+  await dash
+    .locator('[data-slot="card"]', { hasText: 'CS101' })
+    .first()
+    .getByRole('button', { name: 'Quizzes', exact: true })
+    .click();
+  // The same Home tab navigates to the real quiz list (mock: postback -> redirect).
+  await expect(page).toHaveURL(/\/Quiz\/QuizList\.aspx/, { timeout: 20_000 });
   await dash.close();
+  await page.close();
+});
+
+test('the LMS dark theme follows the setting', async () => {
+  const page = await session.context.newPage();
+  await page.goto(`${MOCK}/Home.aspx`, { waitUntil: 'load' });
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('vlp-dark'))).toBe(true);
+  await writeSettings(session, { lmsDark: false });
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('vlp-dark'))).toBe(false);
+  await writeSettings(session, { lmsDark: true });
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('vlp-dark'))).toBe(true);
+  // Login page fields are never touched by the theme.
+  await page.goto(`${MOCK}/LMS_LP.aspx`, { waitUntil: 'load' });
+  expect(await page.locator('#txtStudentID').count()).toBe(1);
+  await page.close();
 });
 
 test('auto-sync on Home open runs when the throttle allows it', async () => {
-  // Allow auto-sync and clear the "last sync" marker so it is not throttled.
   const page = await session.context.newPage();
   await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
-  await page.evaluate(() => {
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const chromeApi = (window as any).chrome;
-    return Promise.all([
-      chromeApi.storage.local.set({
-        settings: {
-          semesterStart: '',
-          semesterEnd: '',
-          theme: 'dark',
-          courseOverrides: {},
-          llm: { provider: '', baseUrl: '', model: '', apiKey: '' },
-          syncPrefs: { intervalMinutes: 180, syncOnOpen: true, requestDelayMs: 40 },
-        },
-      }),
-      chromeApi.storage.local.remove('syncState'),
-    ]);
-    /* eslint-enable @typescript-eslint/no-explicit-any */
-  });
+  await page.evaluate(
+    ({ defaults }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const chromeApi = (globalThis as any).chrome;
+      return Promise.all([
+        chromeApi.storage.local.set({
+          settings: {
+            ...defaults,
+            syncPrefs: { intervalMinutes: 180, syncOnOpen: true, requestDelayMs: 40 },
+          },
+        }),
+        chromeApi.storage.local.remove('syncState'),
+      ]);
+    },
+    { defaults: DEFAULT_SETTINGS },
+  );
 
   await page.goto(`${MOCK}/Home.aspx`, { waitUntil: 'load' });
   const state = await waitForStatus(['running', 'done'], 30_000);

@@ -9,7 +9,10 @@ import { browser } from 'wxt/browser';
 import {
   LLM_BATCH_SIZE,
   LLM_BODY_LIMIT,
+  LLM_TOOL_DESCRIPTION,
+  LLM_TOOL_NAME,
   LlmBatchResultSchema,
+  LlmToolInputJsonSchema,
   extractJson,
   type LlmProcessResponse,
 } from '@/core/llm/schema';
@@ -55,11 +58,15 @@ async function processBatch(config: LlmConfig, batch: Announcement[]): Promise<{
     postedDate: a.postedDate,
     body: a.body.slice(0, LLM_BODY_LIMIT),
   }));
-  let text = await callLlm(config, buildUserPrompt(promptAnnouncements));
-  let parsed = LlmBatchResultSchema.safeParse(extractJson(text));
+  const tool = { name: LLM_TOOL_NAME, description: LLM_TOOL_DESCRIPTION, inputSchema: LlmToolInputJsonSchema };
+  // Prefer the tool call's arguments; fall back to JSON in the text.
+  const payloadOf = (reply: { text: string; toolInput: unknown }) =>
+    reply.toolInput !== null && reply.toolInput !== undefined ? reply.toolInput : extractJson(reply.text);
+  let reply = await callLlm(config, buildUserPrompt(promptAnnouncements), tool);
+  let parsed = LlmBatchResultSchema.safeParse(payloadOf(reply));
   if (!parsed.success) {
-    text = await callLlm(config, buildRetryPrompt(promptAnnouncements, parsed.error.message.slice(0, 500)));
-    parsed = LlmBatchResultSchema.safeParse(extractJson(text));
+    reply = await callLlm(config, buildRetryPrompt(promptAnnouncements, parsed.error.message.slice(0, 500)), tool);
+    parsed = LlmBatchResultSchema.safeParse(payloadOf(reply));
     if (!parsed.success) return { ok: false, error: 'The AI reply was not valid JSON, even after one retry.' };
   }
   const byId = new Map(parsed.data.results.map((result) => [result.id, result]));

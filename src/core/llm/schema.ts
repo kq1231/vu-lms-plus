@@ -39,6 +39,18 @@ export const LlmBatchResultSchema = z.object({
 });
 export type LlmBatchResult = z.infer<typeof LlmBatchResultSchema>;
 
+/**
+ * The result is requested through tool calling (function calling), which
+ * current models follow far more reliably than "reply with JSON". The tool's
+ * input is the batch result itself; the JSON path stays as a fallback.
+ */
+export const LLM_TOOL_NAME = 'report_announcements';
+export const LLM_TOOL_DESCRIPTION =
+  'Report every announcement of the batch: a short summary, its importance and the events it announces.';
+export const LlmToolInputJsonSchema: Record<string, unknown> = z.toJSONSchema(LlmBatchResultSchema, {
+  target: 'draft-7',
+});
+
 export const LlmProcessRequestSchema = z.object({
   type: z.literal(LLM_PROCESS),
 });

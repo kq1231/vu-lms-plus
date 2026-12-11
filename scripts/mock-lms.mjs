@@ -215,6 +215,14 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // --- login page ---
+    if (lower === '/lms_lp.aspx') {
+      requestLog.push({ method: req.method, path: urlPath, control: null });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(await readFile(path.join(ROOT, FILES.login)));
+      return;
+    }
+
     // --- listing pages: a direct GET without a postback redirects to Home ---
     const kindEntry = Object.entries(KIND_PATHS).find(([, p]) => lower === p.toLowerCase());
     if (kindEntry) {

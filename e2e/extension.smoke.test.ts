@@ -10,7 +10,7 @@ test('dashboard loads with the Today empty state and sidebar', async () => {
   const page = await session.context.newPage();
   await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
   await expect(page.getByRole('heading', { name: 'Today', exact: true, level: 2 })).toBeVisible();
-  await expect(page.getByText('Nothing due today')).toBeVisible();
+  await expect(page.getByText('Nothing open right now')).toBeVisible();
   await expect(page.getByText('VU LMS Plus')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Deadlines' })).toBeVisible();
   await page.close();
@@ -55,9 +55,9 @@ test('command palette opens with Ctrl+K and navigates', async () => {
   await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog');
   await expect(palette).toBeVisible();
-  await palette.getByPlaceholder('Type a view name…').fill('lect');
-  await palette.getByRole('option', { name: 'Lectures' }).click();
-  await expect(page).toHaveURL(/#\/lectures/);
+  await palette.getByPlaceholder('Type a view name…').fill('dead');
+  await palette.getByRole('option', { name: 'Deadlines' }).click();
+  await expect(page).toHaveURL(/#\/deadlines/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.close();
   await session.close();

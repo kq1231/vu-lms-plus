@@ -41,7 +41,14 @@ export default defineContentScript({
     initSyncClient(ctx);
 
     const isHome = detectPage(location.pathname) === 'home';
+    // A hash-only navigation (Home -> Home#vlp=…) does not reload the page,
+    // so the command is handled on load AND on every later hashchange.
     void runOpenPageCommand().catch(() => undefined);
+    window.addEventListener('hashchange', onHashChange);
+    function onHashChange(): void {
+      void runOpenPageCommand().catch(() => undefined);
+    }
+    ctx.onInvalidated(() => window.removeEventListener('hashchange', onHashChange));
 
     // Floating button (all pages) + Home overlay (Home.aspx only), after body.
     const mountUi = async (): Promise<void> => {

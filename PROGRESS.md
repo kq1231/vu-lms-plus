@@ -117,3 +117,16 @@ VERIFIED: build / build:firefox / compile (strict) / test (13) / test:ui (3) / c
 NEXT: M2 — parsers for captured pages into Course/Item/Announcement; M0 is complete
 
 Previous (M0): M0.1-M0.5 all done. Key finding: announcements page-method fetch POST /Announcements/AnnouncementsList.aspx/LoadAnnouncementDetailsWebMethod {itemId} -> {d: html} may replace postback-click announcement fetching entirely.
+
+## Personal MVP — running log (2026-12-11)
+
+Scope changed to a personal MVP (no publishing). Done and verified on fixtures:
+- Sync engine (approach A), auto-sync on Home open every 3 h, "Sync now", sign-in state, badge.
+  Fixed two bugs that broke it on every page: linkedom bundled into the content script, and the mock's listing redirect.
+- Views: Today (due within 24 h first, red), Deadlines (grouped, filters), Inbox (announcements + links + Process with AI), Archive, Courses, Settings.
+- Announcement AI via tool calling (Anthropic-style or OpenAI-style, zod-validated, one retry), optional host permission on save.
+- Open in LMS: Home tab gets a #vlp= command; the content script clicks the course's real button.
+- Dark theme on all LMS pages: CSS invert filter, switch in Settings and the floating panel. The M5 restyle skin is removed.
+- Deferred: lectures/pacing, onboarding, export/import, popup work, store listing.
+- Tests: 133 unit + 17 browser (mock LMS; real vulms.vu.edu.pk is blocked in tests).
+- Not verified live: sync against the real LMS with this build, Open in LMS on the real site, the AI call with a real key.

@@ -27,8 +27,8 @@ export function DeadlinesView() {
   if (!data) return <ViewLoading label="Loading deadlines" />;
 
   const now = new Date();
+  // Everything not archived, any status: a closed item stays visible until it is archived.
   const open = activeItems(data.items, now)
-    .filter((item) => item.status === 'todo')
     .filter((item) => courseFilter === ALL || item.courseCode === courseFilter)
     .filter((item) => typeFilter === ALL || item.type === typeFilter);
   const groups = groupByBucket(open, now);
@@ -36,7 +36,7 @@ export function DeadlinesView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Deadlines" description="Everything open, grouped by when it ends.">
+      <PageHeader title="Deadlines" description="Everything not archived, grouped by when it ends.">
         <Select value={courseFilter} onValueChange={setCourseFilter}>
           <SelectTrigger className="w-36" aria-label="Filter by course">
             <SelectValue />

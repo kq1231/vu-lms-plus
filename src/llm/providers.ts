@@ -1,8 +1,12 @@
 /**
  * LLM providers (KEEP 5): any Anthropic-style or OpenAI-style API, including
- * Z.ai's coding plan. The student pastes their own base URL, model and key in
- * Settings; the key lives in local extension storage only. Calls run from the
- * background service worker, never from a page.
+ * Z.ai's coding plan (GLM models). The student pastes their own base URL,
+ * model and key in Settings; the key lives in local extension storage only.
+ * Calls run from the background service worker, never from a page.
+ *
+ * Results are requested through TOOL CALLING (function calling), which
+ * current models follow more reliably than "reply with JSON". The plain-JSON
+ * path remains as a fallback for models or gateways without tool support.
  */
 import type { LlmConfig } from '@/core/schemas';
 
@@ -46,10 +50,24 @@ export function originOf(baseUrl: string): string | null {
   }
 }
 
+export interface LlmTool {
+  name: string;
+  description: string;
+  /** JSON Schema (draft-7) of the tool input. */
+  inputSchema: Record<string, unknown>;
+}
+
+export interface LlmReply {
+  /** The model's text, if any. */
+  text: string;
+  /** The arguments of the tool call, already parsed from JSON; null without a tool call. */
+  toolInput: unknown;
+}
+
 export class LlmError extends Error {}
 
-/** Send one prompt and return the model's text. */
-export async function callLlm(config: LlmConfig, prompt: string): Promise<string> {
+/** Send one prompt, requesting a tool call, and return the reply. */
+export async function callLlm(config: LlmConfig, prompt: string, tool?: LlmTool): Promise<LlmReply> {
   const provider = (config.provider === 'openai' ? 'openai' : 'anthropic') as LlmProvider;
   if (!config.baseUrl || !config.model || !config.apiKey) {
     throw new LlmError('Add the provider, base URL, model and API key in Settings first.');
@@ -59,10 +77,31 @@ export async function callLlm(config: LlmConfig, prompt: string): Promise<string
   if (provider === 'anthropic') {
     headers['x-api-key'] = config.apiKey;
     headers['anthropic-version'] = ANTHROPIC_VERSION;
-    body = JSON.stringify({ model: config.model, max_tokens: 2000, messages: [{ role: 'user', content: prompt }] });
+    body = JSON.stringify({
+      model: config.model,
+      max_tokens: 2000,
+      messages: [{ role: 'user', content: prompt }],
+      ...(tool
+        ? {
+            tools: [{ name: tool.name, description: tool.description, input_schema: tool.inputSchema }],
+            tool_choice: { type: 'tool', name: tool.name },
+          }
+        : {}),
+    });
   } else {
     headers['Authorization'] = `Bearer ${config.apiKey}`;
-    body = JSON.stringify({ model: config.model, messages: [{ role: 'user', content: prompt }] });
+    body = JSON.stringify({
+      model: config.model,
+      messages: [{ role: 'user', content: prompt }],
+      ...(tool
+        ? {
+            tools: [
+              { type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } },
+            ],
+            tool_choice: { type: 'function', function: { name: tool.name } },
+          }
+        : {}),
+    });
   }
 
   const controller = new AbortController();
@@ -89,30 +128,42 @@ export async function callLlm(config: LlmConfig, prompt: string): Promise<string
   if (!response.ok) {
     throw new LlmError(`The AI provider answered HTTP ${response.status}: ${text.slice(0, 300)}`);
   }
-  return extractText(provider, text);
-}
-
-function extractText(provider: LlmProvider, text: string): string {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
     throw new LlmError('The AI provider returned something that is not JSON.');
   }
-  const data = parsed as Record<string, unknown>;
-  if (provider === 'anthropic') {
-    const content = data['content'];
-    if (Array.isArray(content)) {
-      const joined = content
-        .map((part) => (part as { text?: unknown })?.text)
-        .filter((part): part is string => typeof part === 'string')
-        .join('');
-      if (joined) return joined;
-    }
-  } else {
-    const choices = data['choices'];
-    const message = Array.isArray(choices) ? (choices[0] as { message?: { content?: unknown } })?.message : undefined;
-    if (typeof message?.content === 'string') return message.content;
+  return provider === 'anthropic' ? readAnthropic(parsed) : readOpenAi(parsed);
+}
+
+function parseArguments(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
   }
-  throw new LlmError('The AI provider returned no text.');
+}
+
+function readAnthropic(parsed: unknown): LlmReply {
+  const content = (parsed as { content?: unknown })?.content;
+  if (!Array.isArray(content)) throw new LlmError('The AI provider returned no content.');
+  let text = '';
+  let toolInput: unknown = null;
+  for (const part of content as Array<Record<string, unknown>>) {
+    if (part['type'] === 'text' && typeof part['text'] === 'string') text += part['text'];
+    if (part['type'] === 'tool_use') toolInput = parseArguments(part['input']);
+  }
+  return { text, toolInput };
+}
+
+function readOpenAi(parsed: unknown): LlmReply {
+  const choices = (parsed as { choices?: unknown })?.choices;
+  const message = Array.isArray(choices) ? (choices[0] as { message?: Record<string, unknown> })?.message : undefined;
+  if (!message) throw new LlmError('The AI provider returned no message.');
+  const text = typeof message['content'] === 'string' ? message['content'] : '';
+  const calls = message['tool_calls'];
+  const call = Array.isArray(calls) ? (calls[0] as { function?: { arguments?: unknown } }) : undefined;
+  return { text, toolInput: call?.function ? parseArguments(call.function['arguments']) : null };
 }

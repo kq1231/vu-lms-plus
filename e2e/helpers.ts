@@ -22,6 +22,8 @@ export async function launchWithExtension(extensionPath: string): Promise<Extens
       `--load-extension=${extensionPath}`,
     ],
   });
+  // HARD RULE: tests never reach the real LMS. Any request to it is aborted.
+  await context.route(/^https?:\/\/vulms\.vu\.edu\.pk\/?.*/, (route) => route.abort());
   // No background service worker exists yet (M3 adds one), so discover the
   // extension ID from chrome://extensions.
   const manager = await context.newPage();

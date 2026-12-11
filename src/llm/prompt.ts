@@ -14,7 +14,7 @@ export interface PromptAnnouncement {
 }
 
 export const SYSTEM_RULES = `You summarise LMS course announcements for a student.
-Return ONLY JSON, no markdown fences and no commentary, in exactly this shape:
+Call the tool report_announcements once, with every announcement of the batch. Its input has exactly this shape:
 {"results":[{"id":"<the announcement id>","summary":"2 to 3 sentences","importance":"high|normal|low","events":[{"kind":"quiz|assignment|gdb|exam|session|notice","title":"...","start_date":null,"end_date":null,"link":null,"track":false}]}]}
 Rules:
 - One result per announcement, with the same id, in the same order.

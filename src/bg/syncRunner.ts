@@ -28,7 +28,6 @@ import { updateBadge } from './badge';
 import { openLmsTab, sendToAnyLmsTab } from './ipc';
 import { getCourse } from '@/data/repos';
 
-const LMS_HOME_URL = 'https://vulms.vu.edu.pk/Home.aspx';
 const IS_HOME_RE = /^\/home\.aspx\/?$/i;
 
 async function syncPrefs(): Promise<{ intervalMinutes: number; syncOnOpen: boolean; requestDelayMs: number }> {
@@ -71,7 +70,7 @@ export async function startSync(
     // load and the pending flag reroutes the run there (the student may need
     // to sign in first).
     await setPendingSync({ reason, at: new Date().toISOString() });
-    await openLmsTab(LMS_HOME_URL);
+    await openLmsTab();
     return { started: false, runId, reason: 'no LMS tab open; opened Home.aspx — sign in if asked' };
   }
 

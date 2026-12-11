@@ -10,6 +10,7 @@ import { browser } from 'wxt/browser';
 import { ContentReadyMessageSchema } from '@/core/sync/protocol';
 
 const KEY = 'lmsTabs';
+const ORIGIN_KEY = 'lmsOrigin';
 
 interface TabEntry {
   pathname: string;
@@ -56,13 +57,29 @@ export async function registerLmsTab(
     at: new Date().toISOString(),
     origin: origin && /^https?:[/][/]./.test(origin) ? origin : undefined,
   };
+  if (entries[tabId].origin) await browser.storage.local.set({ [ORIGIN_KEY]: entries[tabId].origin });
   await writeAll(entries);
 }
 
-/** Origin recorded for one registered tab; falls back to the real LMS. */
+/**
+ * Origin to open the LMS on: the last one a content script registered from,
+ * else the real LMS. Never assumes the real site while a dev mock was used.
+ */
+export async function lastKnownOrigin(): Promise<string> {
+  try {
+    const stored = await browser.storage.local.get(ORIGIN_KEY);
+    const origin = stored[ORIGIN_KEY];
+    if (typeof origin === 'string' && /^https?:[/][/]./.test(origin)) return origin;
+  } catch {
+    // storage unavailable: fall through to the default
+  }
+  return 'https://vulms.vu.edu.pk';
+}
+
+/** Origin recorded for one registered tab; falls back to the last known one. */
 export async function originOfTab(tabId: number): Promise<string> {
   const entry = (await readAll())[tabId];
-  return entry?.origin ?? 'https://vulms.vu.edu.pk';
+  return entry?.origin ?? lastKnownOrigin();
 }
 
 /** All registered tab ids (any LMS page). */

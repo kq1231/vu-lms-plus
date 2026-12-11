@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/app/PageHeader';
 import { ViewEmpty, ViewLoading } from '@/components/app/ViewStates';
 import { ItemCard, isUrgent } from '@/components/items/ItemCard';
 import { SyncBar } from '@/components/sync/SyncBar';
-import { activeItems } from '@/core/categorize/archive';
+import { activeItems, archivedItems } from '@/core/categorize/archive';
 import { groupByBucket } from '@/core/categorize/buckets';
 import type { Course, Item } from '@/core/schemas';
 import { useDashboardData } from '@/hooks/useDashboardData';
@@ -43,11 +43,19 @@ export function TodayView() {
   const groups = groupByBucket(open, now);
   const urgent = open.filter((item) => isUrgent(item, now));
   const notUrgent = (items: Item[]) => items.filter((item) => !isUrgent(item, now));
+  // A closed item that is not archived yet must not vanish silently.
+  const archivedIds = new Set(archivedItems(data.items, now).map((item) => item.id));
+  const recentlyClosed = data.items
+    .filter((item) => item.status === 'closed' && !archivedIds.has(item.id))
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate));
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Today" description="Open quizzes, assignments and GDBs, most urgent first." />
       <SyncBar />
+      {recentlyClosed.length > 0 ? (
+        <Section title="Closed recently (not archived yet)" items={recentlyClosed} byCode={byCode} />
+      ) : null}
       {open.length === 0 ? (
         <ViewEmpty
           icon={SunIcon}
