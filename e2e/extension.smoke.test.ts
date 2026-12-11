@@ -1,62 +1,94 @@
-import { chromium, type BrowserContext } from 'playwright';
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
+import { launchWithExtension } from './helpers';
+
 const extensionPath = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 
-let context: BrowserContext;
-let extensionOrigin: string;
-
-test.beforeAll(async () => {
-  context = await chromium.launchPersistentContext('', {
-    channel: 'chromium',
-    headless: false,
-    args: [
-      `--disable-extensions-except=${extensionPath}`,
-      `--load-extension=${extensionPath}`,
-    ],
-  });
-  // No background service worker exists in M1 (no background entrypoint
-  // yet), so discover the extension ID from chrome://extensions instead.
-  const manager = await context.newPage();
-  await manager.goto('chrome://extensions/');
-  const id: string | undefined = await manager.evaluate(async () => {
-    const el = document.querySelector('extensions-manager');
-    const items = el?.shadowRoot
-      ?.querySelector('extensions-item-list')
-      ?.shadowRoot?.querySelectorAll('extensions-item');
-    return items?.[0]?.id;
-  });
-  await manager.close();
-  if (!id) throw new Error('Extension id not found on chrome://extensions');
-  extensionOrigin = `chrome-extension://${id}`;
-});
-
-test.afterAll(async () => {
-  await context.close();
-});
-
-test('dashboard loads with the Today empty state', async () => {
-  const page = await context.newPage();
-  await page.goto(`${extensionOrigin}/dashboard.html#/today`);
-  await expect(page.getByRole('heading', { name: 'Nothing due today' })).toBeVisible();
-  await expect(page.getByText('VU LMS Plus')).toBeVisible();
+test('dashboard loads with the Today empty state and sidebar', async () => {
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  await expect(page.getByRole('heading', { name: 'Today', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByText('Nothing due today')).toBeVisible();
+  await expect(page.getByText('VU LMS Plus')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Deadlines' })).toBeVisible();
   await page.close();
+  await session.close();
 });
 
 test('dashboard navigates to Settings via the sidebar', async () => {
-  const page = await context.newPage();
-  await page.goto(`${extensionOrigin}/dashboard.html#/today`);
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
   await page.getByRole('link', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/#\/settings/);
   await expect(page.getByText('Semester start date')).toBeVisible();
   await page.close();
+  await session.close();
+});
+
+test('sidebar collapses into the mobile drawer at a narrow viewport', async () => {
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  // Desktop sidebar is off-canvas on mobile; the trigger opens the Sheet drawer.
+  await expect(page.getByRole('button', { name: 'Toggle Sidebar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Deadlines' })).toBeVisible();
+  // Navigating from the drawer closes it and switches the route.
+  await drawer.getByRole('link', { name: 'Deadlines' }).click();
+  await expect(page).toHaveURL(/#\/deadlines/);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.close();
+  await session.close();
+});
+
+test('command palette opens with Ctrl+K and navigates', async () => {
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog');
+  await expect(palette).toBeVisible();
+  await palette.getByPlaceholder('Type a view name…').fill('lect');
+  await palette.getByRole('option', { name: 'Lectures' }).click();
+  await expect(page).toHaveURL(/#\/lectures/);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.close();
+  await session.close();
+});
+
+test('theme toggle in the sidebar footer persists', async () => {
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('button', { name: 'Theme' }).click();
+  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await expect(page.locator('html')).toHaveClass(/light/);
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  // Reload to prove the setting persisted in chrome.storage.
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/light/);
+  // Restore dark for the other tests' default expectations.
+  await page.getByRole('button', { name: 'Theme' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.close();
+  await session.close();
 });
 
 test('popup stub renders', async () => {
-  const page = await context.newPage();
-  await page.goto(`${extensionOrigin}/popup.html`);
+  const session = await launchWithExtension(extensionPath);
+  const page = await session.context.newPage();
+  await page.goto(`${session.extensionOrigin}/popup.html`);
   await expect(page.getByText('0 due')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   await page.close();
+  await session.close();
 });

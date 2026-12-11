@@ -5,8 +5,10 @@ import { CalendarClockIcon, ExternalLinkIcon } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { ThemeBridge } from '@/components/app/ThemeBridge';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { initSettings } from '@/settings/useSettings';
 
 void initSettings();
@@ -16,25 +18,32 @@ if (!root) throw new Error('#root not found');
 
 createRoot(root).render(
   <StrictMode>
-    <div className="w-80 p-3">
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <CalendarClockIcon className="text-primary size-4" />
-            Today
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Due items for today appear here once sync lands (M3).
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex items-center justify-between">
-          <Badge variant="secondary">0 due</Badge>
-          <span className="text-muted-foreground text-xs">
-            Open the dashboard from the toolbar icon.
-          </span>
-          <ExternalLinkIcon className="text-muted-foreground size-3.5" />
-        </CardContent>
-      </Card>
-    </div>
+    <ThemeBridge>
+      <div className="w-80">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <CalendarClockIcon className="text-primary size-4" />
+              Today
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Due items for today appear here once sync lands (M3).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Badge variant="secondary">0 due</Badge>
+          </CardContent>
+          <CardFooter className="justify-between gap-2">
+            <span className="text-muted-foreground text-xs">Open the dashboard for the full view.</span>
+            <Button asChild size="sm">
+              <a href="dashboard.html" target="_blank" rel="noreferrer">
+                Dashboard
+                <ExternalLinkIcon data-icon="inline-end" />
+              </a>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    </ThemeBridge>
   </StrictMode>,
 );
