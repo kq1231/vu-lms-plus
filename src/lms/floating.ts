@@ -42,7 +42,7 @@ export async function mountFloatingUi(
     position: 'inline',
     anchor: 'body',
     // The bundled Roboto Mono, loaded from the extension for the menu's shadow root.
-    css: floatingCss.replace('__VLP_FONT_URL__', browser.runtime.getURL('fonts/roboto-mono.woff2')),
+    css: floatingCss.replace('__VLP_FONT_URL__', (browser.runtime.getURL as unknown as (path: string) => string)('fonts/roboto-mono.woff2')),
     onMount(uiContainer) {
       const root = document.createElement('div');
       root.className = 'vlp-root';
