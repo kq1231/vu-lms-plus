@@ -10,7 +10,6 @@ import {
   CoursesView,
   DeadlinesView,
   InboxView,
-  LecturesView,
   SettingsView,
   TodayView,
 } from '@/views';
@@ -34,7 +33,6 @@ export function App() {
             <Route path="/" element={<Navigate to="/today" replace />} />
             <Route path="/today" element={<TodayView />} />
             <Route path="/deadlines" element={<DeadlinesView />} />
-            <Route path="/lectures" element={<LecturesView />} />
             <Route path="/inbox" element={<InboxView />} />
             <Route path="/courses" element={<CoursesView />} />
             <Route path="/archive" element={<ArchiveView />} />

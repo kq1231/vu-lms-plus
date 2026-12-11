@@ -1,26 +1,70 @@
 import { SunIcon } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
 
 import { PageHeader } from '@/components/app/PageHeader';
-import { ViewEmpty } from '@/components/app/ViewStates';
-import { SyncCard } from '@/components/sync/SyncCard';
-import { Button } from '@/components/ui/button';
+import { ViewEmpty, ViewLoading } from '@/components/app/ViewStates';
+import { ItemCard, isUrgent } from '@/components/items/ItemCard';
+import { SyncBar } from '@/components/sync/SyncBar';
+import { activeItems } from '@/core/categorize/archive';
+import { groupByBucket } from '@/core/categorize/buckets';
+import type { Course, Item } from '@/core/schemas';
+import { useDashboardData } from '@/hooks/useDashboardData';
 
-export function TodayView() {
+interface SectionProps {
+  title: string;
+  items: Item[];
+  byCode: Map<string, Course>;
+  /** Red heading: the section the student must look at first. */
+  urgent?: boolean;
+}
+
+function Section({ title, items, byCode, urgent = false }: SectionProps) {
+  if (items.length === 0) return null;
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Today" description="Quizzes, assignments and GDBs that need you today." />
-      <SyncCard />
-      <ViewEmpty
-        icon={SunIcon}
-        title="Nothing due today"
-        description="Once a sync has run, everything due today shows up here (full Today view comes with the dashboard milestone)."
-        badge="Sync engine is live — run a sync above"
-      >
-        <Button asChild variant="outline" size="sm">
-          <NavLink to="/courses">Browse courses</NavLink>
-        </Button>
-      </ViewEmpty>
+    <section className="flex flex-col gap-2" aria-label={title}>
+      <h3 className={urgent ? 'text-destructive text-sm font-semibold' : 'text-muted-foreground text-sm font-medium'}>
+        {title}
+        <span className="ml-2 tabular-nums">{items.length}</span>
+      </h3>
+      {items.map((item) => (
+        <ItemCard key={item.id} item={item} course={byCode.get(item.courseCode)} />
+      ))}
+    </section>
+  );
+}
+
+/** Today: what is due within 24 hours comes first and in red, then today and tomorrow. */
+export function TodayView() {
+  const data = useDashboardData();
+  if (!data) return <ViewLoading label="Loading today" />;
+  const { byCode } = data;
+  const now = new Date();
+  // Todo items that are still open (submitted/closed ones live in the Archive).
+  const open = activeItems(data.items, now).filter((item) => item.status === 'todo');
+  const groups = groupByBucket(open, now);
+  const urgent = open.filter((item) => isUrgent(item, now));
+  const notUrgent = (items: Item[]) => items.filter((item) => !isUrgent(item, now));
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Today" description="Open quizzes, assignments and GDBs, most urgent first." />
+      <SyncBar />
+      {open.length === 0 ? (
+        <ViewEmpty
+          icon={SunIcon}
+          title="Nothing open right now"
+          description={
+            data.items.length === 0
+              ? 'Run a sync to bring in your courses from the LMS.'
+              : 'Everything is submitted or closed. New items appear after the next sync.'
+          }
+        />
+      ) : (
+        <>
+          <Section title="Due within 24 hours" items={urgent} byCode={byCode} urgent />
+          <Section title="Today" items={notUrgent(groups.today)} byCode={byCode} />
+          <Section title="Tomorrow" items={notUrgent(groups.tomorrow)} byCode={byCode} />
+        </>
+      )}
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function CommandPalette() {
         <CommandList>
           <CommandEmpty>No matching view.</CommandEmpty>
           <CommandGroup heading="Views">
-            {NAV_ENTRIES.map((entry) => {
+            {NAV_ENTRIES.filter((entry) => !entry.external).map((entry) => {
               const Icon = entry.icon;
               return (
                 <CommandItem

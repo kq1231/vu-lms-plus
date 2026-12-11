@@ -37,6 +37,8 @@ import {
 import { onSyncCourse, onContentReady, onSyncFinished, onSyncProgress, runLecturesRequest, startSync } from '@/bg/syncRunner';
 import { registerLmsTab } from '@/bg/lmsTabs';
 import { openLmsPage, openLmsTab, sendToAnyLmsTab } from '@/bg/ipc';
+import { processNewAnnouncements } from '@/bg/llmProcess';
+import { LLM_PROCESS } from '@/core/llm/schema';
 import { updateBadge } from '@/bg/badge';
 
 /** Dispatch one runtime message; replies where a reply is expected. */
@@ -75,6 +77,9 @@ async function handleMessage(raw: unknown, sender: Browser.runtime.MessageSender
       const tabId = await openLmsTab();
       return { ok: tabId !== null };
     }
+    // Announcement AI processing: only ever on the student's click.
+    case LLM_PROCESS:
+      return processNewAnnouncements();
     case OPEN_LMS_PAGE: {
       const request = OpenLmsPageMessageSchema.safeParse(raw);
       if (!request.success) return { ok: false };

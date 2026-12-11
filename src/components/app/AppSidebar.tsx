@@ -1,6 +1,7 @@
 import { GraduationCapIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 
+import { openLmsHome } from '@/hooks/useOpenInLms';
 import { ThemeMenu } from '@/components/app/ThemeMenu';
 import { NAV_ENTRIES } from '@/components/app/nav';
 import {
@@ -48,6 +49,13 @@ export function AppSidebar() {
                 const Icon = entry.icon;
                 return (
                   <SidebarMenuItem key={entry.to}>
+                    {entry.external ? (
+                      <SidebarMenuButton tooltip={entry.label} onClick={() => void openLmsHome()}>
+                        <Icon />
+                        <span>{entry.label}</span>
+                      </SidebarMenuButton>
+                    ) : null}
+                    {!entry.external ? (
                     <SidebarMenuButton asChild isActive={pathname.startsWith(entry.to)} tooltip={entry.label}>
                       {/* Clicking a view closes the mobile drawer (the registry
                           sidebar leaves that to the app; no-op on desktop). */}
@@ -56,6 +64,7 @@ export function AppSidebar() {
                         <span>{entry.label}</span>
                       </NavLink>
                     </SidebarMenuButton>
+                    ) : null}
                   </SidebarMenuItem>
                 );
               })}
