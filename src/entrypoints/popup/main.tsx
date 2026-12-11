@@ -24,7 +24,7 @@ function Popup() {
   return (
     <div className="flex w-80 flex-col gap-4 bg-background p-4 text-foreground">
       <div className="flex items-baseline justify-between">
-        <span className="text-sm font-semibold">VU LMS Plus</span>
+        <span className="font-heading text-sm font-semibold">VU LMS Plus</span>
         <span className="text-muted-foreground text-xs">Today</span>
       </div>
       <div className="flex items-center gap-3">

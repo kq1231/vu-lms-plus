@@ -34,7 +34,7 @@ export function AppSidebar() {
             <GraduationCapIcon />
           </div>
           <div className="min-w-0 leading-tight">
-            <span className="truncate text-sm font-semibold">VU LMS Plus</span>
+            <span className="font-heading truncate text-sm font-semibold">VU LMS Plus</span>
           </div>
         </div>
       </SidebarHeader>
