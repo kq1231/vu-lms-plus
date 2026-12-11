@@ -7,8 +7,8 @@
  *  - Dashboard view (Home.aspx only): full-page overlay of the dashboard
  *    (src/lms/overlay.ts).
  *  - Classic view: global, persisted kill switch for the skin.
- *  - Sync: sends a typed message only; the sync engine is M3 (see
- *    src/lms/messages.ts).
+ *  - Sync: asks the background to start a read-only sync (M3 engine) and
+ *    shows live progress from the local engine events (src/lms/sync/client).
  *  - Capture page: dev builds only, dynamically imported so it is
  *    tree-shaken from production.
  */
@@ -18,6 +18,7 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import floatingCss from './floating.css?inline';
 import { dashboardUrl } from './urls';
 import { requestSync } from './messages';
+import { onSyncUiEvent } from './sync/client';
 import { getClassicView, onClassicViewChange, setClassicView } from '@/settings/skin';
 
 export interface FloatingUiOptions {
@@ -52,7 +53,6 @@ export async function mountFloatingUi(
 
       const syncState = document.createElement('span');
       syncState.className = 'vlp-state';
-      syncState.textContent = 'M3';
 
       const title = document.createElement('div');
       title.className = 'vlp-title';
@@ -90,10 +90,13 @@ export async function mountFloatingUi(
       const syncItem = makeItem('Sync', undefined, syncState);
       syncItem.addEventListener('click', async () => {
         syncItem.disabled = true;
-        syncState.textContent = '…';
+        syncState.textContent = 'starting…';
         const result = await requestSync();
-        syncState.textContent = result === 'sent' ? 'started' : 'M3';
-        syncItem.disabled = false;
+        if (result === 'no-listener-yet') {
+          syncState.textContent = 'unavailable';
+          syncItem.disabled = false;
+        }
+        // 'sent'/'busy': live updates arrive via onSyncUiEvent below.
       });
       panel.appendChild(syncItem);
 
@@ -122,6 +125,30 @@ export async function mountFloatingUi(
       }
       refreshClassic = refresh;
       void refresh();
+
+      // Live sync progress/status for the menu item (engine runs in this tab).
+      const unsubscribeSync = onSyncUiEvent((event) => {
+        syncItem.disabled = event.status === 'running';
+        switch (event.status) {
+          case 'running': {
+            const { current, total } = event.progress ?? { current: 0, total: 0 };
+            syncState.textContent = total > 0 ? `syncing ${current}/${total}` : 'syncing…';
+            break;
+          }
+          case 'done':
+            syncState.textContent = 'done';
+            break;
+          case 'signin-required':
+            syncState.textContent = 'sign in';
+            break;
+          case 'error':
+            syncState.textContent = 'failed';
+            break;
+          default:
+            syncState.textContent = '';
+        }
+      });
+      ctx.onInvalidated(() => unsubscribeSync());
 
       function closePanel(): void {
         panel.classList.remove('vlp-open');

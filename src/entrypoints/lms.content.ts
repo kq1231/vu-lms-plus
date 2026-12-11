@@ -19,6 +19,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { detectPage, pageClassOf, type PageKind } from '@/lms/detect';
 import { mountFloatingUi } from '@/lms/floating';
 import { createHomeOverlay } from '@/lms/overlay';
+import { initSyncClient } from '@/lms/sync/client';
 import {
   getClassicView,
   getTheme,
@@ -90,6 +91,10 @@ export default defineContentScript({
     });
 
     document.addEventListener('DOMContentLoaded', verify, { once: true });
+
+    // Sync engine client (M3): registers this tab with the background and
+    // answers its commands. Strictly read-only; see src/lms/sync/.
+    initSyncClient(ctx);
 
     // Floating button (all pages) + Home overlay (Home.aspx only), after body.
     const mountUi = async (): Promise<void> => {
