@@ -14,7 +14,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -120,7 +120,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   /* Local addition: bundled Inter (@fontsource-variable/inter), no CDN fonts. */
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Roboto Mono Variable", ui-monospace, monospace;
 }
 
 @layer base {
@@ -130,4 +130,17 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+}
+
+/* Sidebar: no rail toggle (the header button toggles); eased, not linear. */
+[data-slot="sidebar-inner"],
+[data-slot="sidebar-gap"],
+[data-slot="sidebar-container"] {
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Sharp corners where the registry rounds by default. */
+[data-slot="card"], [data-slot="badge"], [data-slot="button"], [data-slot="input"],
+[data-slot="select-trigger"], [data-slot="accordion-item"] > [data-slot="accordion-trigger"] {
+  border-radius: calc(var(--radius) - 2px);
 }

@@ -15,7 +15,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
 
@@ -34,9 +33,8 @@ export function AppSidebar() {
           <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
             <GraduationCapIcon />
           </div>
-          <div className="flex min-w-0 flex-col leading-tight">
+          <div className="min-w-0 leading-tight">
             <span className="truncate text-sm font-semibold">VU LMS Plus</span>
-            <span className="text-muted-foreground truncate text-xs">unofficial</span>
           </div>
         </div>
       </SidebarHeader>
@@ -75,7 +73,6 @@ export function AppSidebar() {
       <SidebarFooter>
         <ThemeMenu />
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 }

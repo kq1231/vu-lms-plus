@@ -24,14 +24,14 @@ interface ViewEmptyProps {
  */
 export function ViewEmpty({ icon: Icon, title, description, badge, children }: ViewEmptyProps) {
   return (
-    <Card className="mx-auto w-full max-w-md border-dashed">
+    <Card className="w-full">
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-        <div className="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-full">
+        <div className="text-muted-foreground flex size-8 items-center justify-center">
           <Icon />
         </div>
         <div className="flex flex-col gap-1">
           <CardTitle className="text-base">{title}</CardTitle>
-          <CardDescription className="max-w-xs text-balance">{description}</CardDescription>
+          <CardDescription className="max-w-md text-balance">{description}</CardDescription>
         </div>
         {badge ? <Badge variant="secondary">{badge}</Badge> : null}
         {children}

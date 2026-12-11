@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter';
+import '@fontsource-variable/roboto-mono';
 import '@/styles/dashboard.css';
 
 import { StrictMode } from 'react';

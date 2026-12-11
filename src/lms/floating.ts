@@ -152,6 +152,13 @@ export async function mountFloatingUi(
         unsubscribeDark?.();
       });
 
+      // Close the panel on any click outside it (the way normal popups behave).
+      const onDocumentClick = (event: MouseEvent): void => {
+        if (!panel.classList.contains('vlp-open')) return;
+        if (!event.composedPath().includes(root)) closePanel();
+      };
+      document.addEventListener('click', onDocumentClick, true);
+      ctx.onInvalidated(() => document.removeEventListener('click', onDocumentClick, true));
       function closePanel(): void {
         panel.classList.remove('vlp-open');
       }

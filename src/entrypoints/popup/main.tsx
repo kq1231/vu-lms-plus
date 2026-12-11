@@ -1,34 +1,64 @@
-import '@fontsource-variable/inter';
+import '@fontsource-variable/roboto-mono';
 import '@/styles/dashboard.css';
 
-import { CalendarClockIcon, ExternalLinkIcon } from 'lucide-react';
-import { StrictMode, useEffect, useState } from 'react';
+import { ExternalLinkIcon, SunIcon } from 'lucide-react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { ThemeBridge } from '@/components/app/ThemeBridge';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { countDueWithin24h } from '@/core/categorize/buckets';
+import { useLiveQuery } from '@/data/useLiveQuery';
 import { listItems } from '@/data/repos';
+import { openLmsHome } from '@/hooks/useOpenInLms';
 import { initSettings } from '@/settings/useSettings';
 
 void initSettings();
 
-/** Real due-within-24h count from the DB (kept in sync by the M3 engine). */
-function DueBadge() {
-  const [count, setCount] = useState<number | null>(null);
-  useEffect(() => {
-    void (async () => {
-      try {
-        const items = await listItems();
-        setCount(countDueWithin24h(items, new Date()));
-      } catch {
-        setCount(0);
-      }
-    })();
-  }, []);
-  return <Badge variant="secondary">{count === null ? '…' : `${count} due`}</Badge>;
+/** Toolbar popup: what is due soon, and the two places to go. Square corners. */
+function Popup() {
+  const items = useLiveQuery(listItems);
+  const due = items ? countDueWithin24h(items, new Date()) : null;
+  return (
+    <div className="flex w-80 flex-col gap-4 bg-background p-4 text-foreground">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm font-semibold">VU LMS Plus</span>
+        <span className="text-muted-foreground text-xs">Today</span>
+      </div>
+      <div className="flex items-center gap-3">
+        <div
+          className={
+            due === null
+              ? 'text-3xl font-semibold tabular-nums'
+              : due > 0
+                ? 'text-destructive text-3xl font-semibold tabular-nums'
+                : 'text-3xl font-semibold tabular-nums'
+          }
+          aria-live="polite"
+        >
+          {due === null ? '…' : due}
+        </div>
+        <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+          <SunIcon className="size-3.5" aria-hidden />
+          due === 1 ? 'item due within 24 hours' : 'items due within 24 hours'
+        </div>
+      </div>
+      <Separator />
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild size="sm" className="w-full">
+          <a href="dashboard.html#/today" target="_blank" rel="noreferrer">
+            Dashboard
+            <ExternalLinkIcon data-icon="inline-end" />
+          </a>
+        </Button>
+        <Button size="sm" variant="outline" className="w-full" onClick={() => void openLmsHome()}>
+          Open LMS
+          <ExternalLinkIcon data-icon="inline-end" />
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 const root = document.getElementById('root');
@@ -37,31 +67,7 @@ if (!root) throw new Error('#root not found');
 createRoot(root).render(
   <StrictMode>
     <ThemeBridge>
-      <div className="w-80">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <CalendarClockIcon className="text-primary size-4" />
-              Today
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Due items for today appear here once sync lands (M3).
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DueBadge />
-          </CardContent>
-          <CardFooter className="justify-between gap-2">
-            <span className="text-muted-foreground text-xs">Open the dashboard for the full view.</span>
-            <Button asChild size="sm">
-              <a href="dashboard.html" target="_blank" rel="noreferrer">
-                Dashboard
-                <ExternalLinkIcon data-icon="inline-end" />
-              </a>
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+      <Popup />
     </ThemeBridge>
   </StrictMode>,
 );
