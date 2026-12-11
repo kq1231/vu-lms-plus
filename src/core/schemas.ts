@@ -36,6 +36,21 @@ export const CourseSchema = z.object({
       recordedAt: z.string(),
     })
     .optional(),
+  /**
+   * Lecture numbers from the last on-demand course-home fetch (M3 f). Cached
+   * with a max age; `fetchedAt` drives the cache. Never set by a normal sync.
+   */
+  lectureStats: z
+    .object({
+      lessonsTotal: z.number().int().nonnegative(),
+      lessonsOpened: z.number().int().nonnegative().nullable(),
+      lessonsDone: z.number().int().nonnegative(),
+      weeklyGroups: z.number().int().nonnegative(),
+      weeksReleased: z.number().int().positive().nullable(),
+      layout: z.enum(['accordion', 'index']),
+      fetchedAt: z.string().min(1),
+    })
+    .optional(),
 });
 export type Course = z.infer<typeof CourseSchema>;
 
@@ -126,9 +141,12 @@ export const LlmConfigSchema = z.object({
 export type LlmConfig = z.infer<typeof LlmConfigSchema>;
 
 export const SyncPrefsSchema = z.object({
-  /** Minutes between background syncs; 0 disables. */
+  /** Minimum minutes between AUTOMATIC syncs (on Home open); 0 disables auto-sync. */
   intervalMinutes: z.number().int().nonnegative(),
+  /** Sync automatically when Home.aspx is opened (throttled by intervalMinutes). */
   syncOnOpen: z.boolean(),
+  /** Politeness pacing: milliseconds between two LMS requests during a sync. */
+  requestDelayMs: z.number().int().min(30).max(5000).default(350),
 });
 export type SyncPrefs = z.infer<typeof SyncPrefsSchema>;
 
@@ -151,7 +169,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   courseOverrides: {},
   llm: { provider: '', baseUrl: '', model: '', apiKey: '' },
-  syncPrefs: { intervalMinutes: 0, syncOnOpen: false },
+  syncPrefs: { intervalMinutes: 180, syncOnOpen: true, requestDelayMs: 350 },
 };
 
 /** Parse unknown external data, returning null instead of throwing. */
