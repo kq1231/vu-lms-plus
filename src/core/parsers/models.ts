@@ -162,8 +162,16 @@ const AnnouncementListDataSchema = z.object({
 export const AnnouncementListParseResultSchema = PageResult(AnnouncementListDataSchema);
 export type AnnouncementListParseResult = z.infer<typeof AnnouncementListParseResultSchema>;
 
+/** A link inside an announcement body (meeting link, download, page). */
+export const AnnouncementLinkSchema = z.object({
+  href: z.string().min(1),
+  text: z.string(),
+});
+export type AnnouncementLink = z.infer<typeof AnnouncementLinkSchema>;
+
 export const AnnouncementBodyParseResultSchema = z.object({
   itemId: z.string(),
   text: z.string(),
+  links: z.array(AnnouncementLinkSchema).default([]),
 });
 export type AnnouncementBodyParseResult = z.infer<typeof AnnouncementBodyParseResultSchema>;

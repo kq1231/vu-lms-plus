@@ -5,7 +5,9 @@
  */
 import { browser } from 'wxt/browser';
 
-import { forgetTab, registeredTabIds } from './lmsTabs';
+import { encodeOpenPageCommand, type LmsPageKind } from '@/core/sync/protocol';
+
+import { forgetTab, originOfTab, registeredTabIds } from './lmsTabs';
 
 /** Send to one tab; false when the tab has no content script (stale). */
 export async function sendToTab(tabId: number, message: unknown): Promise<unknown | false> {
@@ -37,5 +39,30 @@ export async function openLmsTab(url = 'https://vulms.vu.edu.pk/Home.aspx'): Pro
   } catch (err) {
     console.warn('[vlp] could not open LMS tab', err);
     return null;
+  }
+}
+
+/**
+ * "Open in LMS": load the Home page of a registered LMS tab (the newest one)
+ * with a hash command, so its content script clicks the real button of that
+ * course. Opens a new LMS tab when none is registered. Read-only navigation.
+ */
+export async function openLmsPage(courseCode: string, kind: LmsPageKind): Promise<{ ok: boolean }> {
+  const command = encodeOpenPageCommand({ c: courseCode, k: kind });
+  const ids = await registeredTabIds();
+  for (const tabId of ids.reverse()) {
+    const base = `${await originOfTab(tabId)}/Home.aspx`;
+    try {
+      await browser.tabs.update(tabId, { url: `${base}${command}`, active: true });
+      return { ok: true };
+    } catch {
+      await forgetTab(tabId);
+    }
+  }
+  try {
+    await browser.tabs.create({ url: `https://vulms.vu.edu.pk/Home.aspx${command}`, active: true });
+    return { ok: true };
+  } catch {
+    return { ok: false };
   }
 }

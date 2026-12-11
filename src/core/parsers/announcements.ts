@@ -13,6 +13,7 @@ import { isLoginPage } from './detect';
 import { resolveCourseCode } from './tileCommon';
 import {
   type AnnouncementBodyParseResult,
+  type AnnouncementLink,
   type AnnouncementHeader,
   type AnnouncementListParseResult,
 } from './models';
@@ -96,9 +97,29 @@ export function htmlToPlainText(html: string): string {
   }
 }
 
+/** Links (href + text) inside an announcement body; javascript: URLs are dropped. */
+export function extractLinks(html: string): AnnouncementLink[] {
+  try {
+    const doc = parseHtml(`<div id="vulp_wrap">${html}</div>`);
+    const root = doc.querySelector('#vulp_wrap');
+    if (!root) return [];
+    const links: AnnouncementLink[] = [];
+    const seen = new Set<string>();
+    for (const anchor of root.querySelectorAll('a[href]')) {
+      const href = (anchor.getAttribute('href') ?? '').trim();
+      if (!href || /^\s*javascript:/i.test(href) || seen.has(href)) continue;
+      seen.add(href);
+      links.push({ href, text: textOf(anchor) || href });
+    }
+    return links;
+  } catch {
+    return [];
+  }
+}
+
 /** Parse the `{d: html}` page-method payload for one announcement. */
 export function parseAnnouncementBody(itemId: string, dHtml: string): AnnouncementBodyParseResult {
-  return { itemId, text: htmlToPlainText(dHtml) };
+  return { itemId, text: htmlToPlainText(dHtml), links: extractLinks(dHtml) };
 }
 
 /** Parse the announcements list page: headers, any loaded bodies, Load More. */
@@ -131,7 +152,7 @@ export function parseAnnouncements(
       .filter((line) => line.length > 0)
       .join('\n');
     const header = headers.find((h) => h.index === index);
-    if (header && text) loadedBodies.push({ itemId: header.itemId, text });
+    if (header && text) loadedBodies.push({ itemId: header.itemId, text, links: [] });
   }
   const courseCode = resolveCourseCode(doc, expectedCourseCode) ?? '';
   const canLoadMore = doc.getElementById('MainContent_btnLoadMore') !== null;

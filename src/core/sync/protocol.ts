@@ -24,6 +24,60 @@ export const SYNC_PROGRESS = 'vlp/sync-progress';
 export const SYNC_COURSE = 'vlp/sync-course';
 export const SYNC_FINISHED = 'vlp/sync-finished';
 export const OPEN_LMS = 'vlp/open-lms';
+export const OPEN_LMS_PAGE = 'vlp/open-lms-page';
+
+/** A real LMS page of one course that the content script can open from Home. */
+export const LmsPageKindSchema = z.enum([
+  'home',
+  'courseHome',
+  'quizzes',
+  'assignments',
+  'gdb',
+  'announcements',
+]);
+export type LmsPageKind = z.infer<typeof LmsPageKindSchema>;
+
+/**
+ * "Open in LMS": the dashboard asks the background to load the LMS Home tab
+ * with a command in the URL hash; the content script then clicks the real
+ * Home button of that course (read-only navigation, never a submit control).
+ */
+export const OpenLmsPageMessageSchema = z.object({
+  type: z.literal(OPEN_LMS_PAGE),
+  courseCode: z.string().min(1),
+  kind: LmsPageKindSchema,
+});
+export type OpenLmsPageMessage = z.infer<typeof OpenLmsPageMessageSchema>;
+
+/** The hash command itself: base64url(JSON {c: courseCode, k: kind}). */
+export const OPEN_PAGE_HASH_PREFIX = '#vlp=';
+export const OpenPageCommandSchema = z.object({
+  c: z.string().min(1),
+  k: LmsPageKindSchema,
+});
+export type OpenPageCommand = z.infer<typeof OpenPageCommandSchema>;
+
+export function encodeOpenPageCommand(command: OpenPageCommand): string {
+  const json = JSON.stringify({ c: command.c, k: command.k });
+  const base64 = btoa(unescape(encodeURIComponent(json)));
+  return OPEN_PAGE_HASH_PREFIX + base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Decode `#vlp=...`; null when the hash is absent or malformed. */
+export function decodeOpenPageCommand(hash: string): OpenPageCommand | null {
+  if (!hash.startsWith(OPEN_PAGE_HASH_PREFIX)) return null;
+  try {
+    const base64 = hash
+      .slice(OPEN_PAGE_HASH_PREFIX.length)
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    const json = decodeURIComponent(escape(atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4))));
+    const parsed = OpenPageCommandSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
 export const DEBUG_CAPTURE_REQUEST = 'vlp/debug-capture-request';
 export const DEBUG_CAPTURE_RUN = 'vlp/debug-capture-run';
 export const LECTURES_REQUEST = 'vlp/lectures-request';
@@ -36,6 +90,8 @@ export const AnnouncementPayloadSchema = z.object({
   /** ISO local date; empty string when the LMS date was unparsable. */
   postedDate: z.string(),
   body: z.string(),
+  /** Links found in the body, kept so the Inbox can show them. */
+  links: z.array(z.object({ href: z.string().min(1), text: z.string() })).default([]),
 });
 export type AnnouncementPayload = z.infer<typeof AnnouncementPayloadSchema>;
 

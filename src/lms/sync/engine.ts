@@ -214,12 +214,12 @@ async function collectAnnouncementBodies(
   for (const header of capped) {
     const cached = loaded.get(header.itemId);
     if (cached !== undefined) {
-      bodies.push({ itemId: header.itemId, title: header.title, postedDate: header.postedDate, body: cached });
+      bodies.push({ itemId: header.itemId, title: header.title, postedDate: header.postedDate, body: cached, links: [] });
       continue;
     }
     try {
       const body = await fetchAnnouncementBody(header.itemId);
-      bodies.push({ itemId: header.itemId, title: header.title, postedDate: header.postedDate, body: body.text });
+      bodies.push({ itemId: header.itemId, title: header.title, postedDate: header.postedDate, body: body.text, links: body.links });
     } catch (err) {
       if (err instanceof SignInRequiredError) throw err;
       pages.push({

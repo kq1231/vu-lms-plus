@@ -14,6 +14,8 @@ const KEY = 'lmsTabs';
 interface TabEntry {
   pathname: string;
   at: string;
+  /** Origin of the LMS tab (the dev mock runs on localhost). */
+  origin?: string;
 }
 
 async function readAll(): Promise<Record<number, TabEntry>> {
@@ -25,7 +27,7 @@ async function readAll(): Promise<Record<number, TabEntry>> {
       for (const [tabId, entry] of Object.entries(raw as Record<string, TabEntry>)) {
         const id = Number(tabId);
         if (Number.isInteger(id) && entry && typeof entry.pathname === 'string') {
-          out[id] = { pathname: entry.pathname, at: entry.at };
+          out[id] = { pathname: entry.pathname, at: entry.at, origin: entry.origin };
         }
       }
       return out;
@@ -44,12 +46,23 @@ async function writeAll(entries: Record<number, TabEntry>): Promise<void> {
 export async function registerLmsTab(
   rawMessage: unknown,
   tabId: number | undefined,
+  origin?: string,
 ): Promise<void> {
   const message = ContentReadyMessageSchema.safeParse(rawMessage);
   if (!message.success || tabId === undefined) return;
   const entries = await readAll();
-  entries[tabId] = { pathname: message.data.pathname, at: new Date().toISOString() };
+  entries[tabId] = {
+    pathname: message.data.pathname,
+    at: new Date().toISOString(),
+    origin: origin && /^https?:[/][/]./.test(origin) ? origin : undefined,
+  };
   await writeAll(entries);
+}
+
+/** Origin recorded for one registered tab; falls back to the real LMS. */
+export async function originOfTab(tabId: number): Promise<string> {
+  const entry = (await readAll())[tabId];
+  return entry?.origin ?? 'https://vulms.vu.edu.pk';
 }
 
 /** All registered tab ids (any LMS page). */

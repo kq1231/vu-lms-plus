@@ -118,7 +118,9 @@ export const AnnouncementSchema = z.object({
   title: z.string().min(1),
   postedDate: z.string(),
   body: z.string(),
-  /** Content hash of title+body (see core/hash.ts); dedupe key across syncs. */
+  /** Links found in the body (meeting links, downloads, pages). */
+  links: z.array(z.object({ href: z.string().min(1), text: z.string() })).default([]),
+  /** Content hash of title+body+links (see core/hash.ts); dedupe key across syncs. */
   hash: z.string().min(1),
   state: AnnouncementStateSchema,
   summary: z.string().optional(),
@@ -156,6 +158,8 @@ export const SettingsSchema = z.object({
   /** ISO date the semester ends; empty = start + 18 weeks (plan §6). */
   semesterEnd: z.string().default(''),
   theme: ThemeSchema,
+  /** Dark theme on the real LMS pages (CSS invert filter). */
+  lmsDark: z.boolean().default(true),
   /** Per-course overrides keyed by course code. */
   courseOverrides: z.record(z.string(), CourseSchema.partial()),
   llm: LlmConfigSchema,
@@ -167,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   semesterStart: '',
   semesterEnd: '',
   theme: 'dark',
+  lmsDark: true,
   courseOverrides: {},
   llm: { provider: '', baseUrl: '', model: '', apiKey: '' },
   syncPrefs: { intervalMinutes: 180, syncOnOpen: true, requestDelayMs: 350 },

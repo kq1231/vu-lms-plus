@@ -159,14 +159,25 @@ export interface AnnouncementMergeReport {
  */
 export function mergeAnnouncements(
   existing: Announcement[],
-  incoming: Array<{ itemId: string; courseCode: string; title: string; postedDate: string; body?: string }>,
+  incoming: Array<{
+    itemId: string;
+    courseCode: string;
+    title: string;
+    postedDate: string;
+    body?: string;
+    links?: Array<{ href: string; text: string }>;
+  }>,
 ): AnnouncementMergeReport {
   const report: AnnouncementMergeReport = { announcements: [], added: [], changed: [] };
   const merged = new Map(existing.map((a) => [a.id, a]));
 
   for (const row of incoming) {
     const body = row.body ?? '';
-    const hash = hashText(`${row.title}\n${body}`);
+    const links = row.links ?? [];
+    // Links join the hash only when present, so records from before links existed keep their hash.
+    const hash = hashText(
+      `${row.title}\n${body}${links.length > 0 ? `\n${JSON.stringify(links)}` : ''}`,
+    );
     const current = merged.get(row.itemId);
     if (!current) {
       merged.set(row.itemId, {
@@ -175,6 +186,7 @@ export function mergeAnnouncements(
         title: row.title,
         postedDate: row.postedDate,
         body,
+        links,
         hash,
         state: 'new',
       });
@@ -187,6 +199,7 @@ export function mergeAnnouncements(
       title: row.title,
       postedDate: row.postedDate,
       body: body || current.body,
+      links: links.length > 0 ? links : (current.links ?? []),
       hash,
       // A processed announcement with new content must be processed again.
       state: changed && current.state === 'processed' ? 'new' : current.state,

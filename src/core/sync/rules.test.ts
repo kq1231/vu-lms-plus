@@ -143,6 +143,7 @@ describe('mergeAnnouncements', () => {
     title: 'Extension in Quiz 3',
     postedDate: '2026-12-04T23:59:59',
     body: 'Deadline extended.',
+    links: [],
     hash: hashText('Extension in Quiz 3\nDeadline extended.'),
     state: 'new',
   };

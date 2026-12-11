@@ -22,7 +22,9 @@ import {
   LECTURES_REQUEST,
   LecturesRequestSchema,
   OPEN_LMS,
+  OPEN_LMS_PAGE,
   OpenLmsMessageSchema,
+  OpenLmsPageMessageSchema,
   SYNC_COURSE,
   SYNC_FINISHED,
   SYNC_PROGRESS,
@@ -34,7 +36,7 @@ import {
 } from '@/core/sync/protocol';
 import { onSyncCourse, onContentReady, onSyncFinished, onSyncProgress, runLecturesRequest, startSync } from '@/bg/syncRunner';
 import { registerLmsTab } from '@/bg/lmsTabs';
-import { openLmsTab, sendToAnyLmsTab } from '@/bg/ipc';
+import { openLmsPage, openLmsTab, sendToAnyLmsTab } from '@/bg/ipc';
 import { updateBadge } from '@/bg/badge';
 
 /** Dispatch one runtime message; replies where a reply is expected. */
@@ -45,7 +47,7 @@ async function handleMessage(raw: unknown, sender: Browser.runtime.MessageSender
   switch ((raw as { type: string }).type) {
     case CONTENT_READY: {
       if (ContentReadyMessageSchema.safeParse(raw).success) {
-        await registerLmsTab(raw, sender.tab?.id);
+        await registerLmsTab(raw, sender.tab?.id, sender.origin);
         await onContentReady(raw, sender.tab?.id);
         return { ok: true };
       }
@@ -72,6 +74,11 @@ async function handleMessage(raw: unknown, sender: Browser.runtime.MessageSender
       if (!OpenLmsMessageSchema.safeParse(raw).success) return { ok: false };
       const tabId = await openLmsTab();
       return { ok: tabId !== null };
+    }
+    case OPEN_LMS_PAGE: {
+      const request = OpenLmsPageMessageSchema.safeParse(raw);
+      if (!request.success) return { ok: false };
+      return openLmsPage(request.data.courseCode, request.data.kind);
     }
     case DEBUG_CAPTURE_REQUEST: {
       const request = DebugCaptureRequestSchema.safeParse(raw);

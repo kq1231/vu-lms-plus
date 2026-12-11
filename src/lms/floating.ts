@@ -6,7 +6,7 @@
  *  - Open dashboard: opens the extension's dashboard page in a new tab.
  *  - Dashboard view (Home.aspx only): full-page overlay of the dashboard
  *    (src/lms/overlay.ts).
- *  - Classic view: global, persisted kill switch for the skin.
+ *  - Dark theme: on/off for the LMS dark filter (settings.lmsDark).
  *  - Sync: asks the background to start a read-only sync (M3 engine) and
  *    shows live progress from the local engine events (src/lms/sync/client).
  *  - Capture page: dev builds only, dynamically imported so it is
@@ -19,7 +19,7 @@ import floatingCss from './floating.css?inline';
 import { dashboardUrl } from './urls';
 import { requestSync } from './messages';
 import { onSyncUiEvent } from './sync/client';
-import { getClassicView, onClassicViewChange, setClassicView } from '@/settings/skin';
+import { getLmsDark, onLmsDarkChange, setLmsDark } from '@/lms/dark';
 
 export interface FloatingUiOptions {
   /** Show the "Dashboard view" overlay item (Home.aspx only). */
@@ -34,7 +34,7 @@ export async function mountFloatingUi(
 ): Promise<void> {
   // Set inside onMount; refreshes the Classic view label when the setting
   // changes from another tab.
-  let refreshClassic: (() => Promise<void>) | undefined;
+  let unsubscribeDark: (() => void) | undefined;
 
   const ui = await createShadowRootUi(ctx, {
     name: 'vlp-floating',
@@ -79,13 +79,13 @@ export async function mountFloatingUi(
       sep.className = 'vlp-sep';
       panel.appendChild(sep);
 
-      const classicItem = makeItem('Classic view', undefined, classicState);
-      classicItem.addEventListener('click', async () => {
-        const next = !(await getClassicView());
-        await setClassicView(next);
-        await refresh();
+      const darkItem = makeItem('Dark theme', undefined, classicState);
+      darkItem.addEventListener('click', async () => {
+        await setLmsDark(!(await getLmsDark()));
       });
-      panel.appendChild(classicItem);
+      panel.appendChild(darkItem);
+      // The dashboard can change the same setting; keep the label in sync.
+      unsubscribeDark = onLmsDarkChange(() => void refresh());
 
       const syncItem = makeItem('Sync', undefined, syncState);
       syncItem.addEventListener('click', async () => {
@@ -119,11 +119,10 @@ export async function mountFloatingUi(
       uiContainer.appendChild(root);
 
       async function refresh(): Promise<void> {
-        const classic = await getClassicView();
+        const classic = await getLmsDark();
         classicState.textContent = classic ? 'on' : 'off';
         classicState.classList.toggle('vlp-on', classic);
       }
-      refreshClassic = refresh;
       void refresh();
 
       // Live sync progress/status for the menu item (engine runs in this tab).
@@ -148,7 +147,10 @@ export async function mountFloatingUi(
             syncState.textContent = '';
         }
       });
-      ctx.onInvalidated(() => unsubscribeSync());
+      ctx.onInvalidated(() => {
+        unsubscribeSync();
+        unsubscribeDark?.();
+      });
 
       function closePanel(): void {
         panel.classList.remove('vlp-open');
@@ -174,10 +176,4 @@ export async function mountFloatingUi(
   });
 
   ui.mount();
-
-  // Keep the Classic view label in sync when toggled from another tab.
-  const unsubscribe = onClassicViewChange(() => {
-    void refreshClassic?.();
-  });
-  ctx.onInvalidated(() => unsubscribe());
 }

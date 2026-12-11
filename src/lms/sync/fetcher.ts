@@ -20,7 +20,8 @@ import {
   isAnnouncementMethodPath,
 } from '@/core/sync/allowlist';
 import type { PDocument } from '@/core/dom';
-import { htmlToPlainText } from '@/core/parsers/announcements';
+import { extractLinks, htmlToPlainText } from '@/core/parsers/announcements';
+import type { AnnouncementLink } from '@/core/parsers/models';
 
 const DEFAULT_TIMEOUT_MS = 20_000;
 export const HOME_PATH = '/Home.aspx';
@@ -160,6 +161,7 @@ export async function postbackToPage(
 export interface AnnouncementBody {
   itemId: string;
   text: string;
+  links: AnnouncementLink[];
 }
 
 /**
@@ -199,5 +201,5 @@ export async function fetchAnnouncementBody(
   if (typeof d !== 'string') {
     throw new FetchError('Announcement page method response has no "d" HTML field');
   }
-  return { itemId, text: htmlToPlainText(d) };
+  return { itemId, text: htmlToPlainText(d), links: extractLinks(d) };
 }
