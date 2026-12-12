@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -6,6 +7,10 @@ import { defineConfig } from 'vitest/config';
  * come from @playwright/test, not vitest).
  */
 export default defineConfig({
+  resolve: {
+    // Modules under src/bg, src/llm and src/lms import through the "@" alias.
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   test: {
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/core/dom.test-setup.ts'],

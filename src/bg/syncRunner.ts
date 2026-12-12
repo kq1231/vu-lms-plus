@@ -19,11 +19,18 @@ import {
   type Ack,
 } from '@/core/sync/protocol';
 import { canAutoSyncNow } from '@/core/sync/throttle';
-import { lastCompletedAt } from '@/core/sync/status';
+import { IDLE_STATE, lastCompletedAt } from '@/core/sync/status';
 import { DEFAULT_SETTINGS, SettingsSchema, parseSafely } from '@/core/schemas';
 import { browser } from 'wxt/browser';
 import { applyCourseSync, applyLectures, lecturesCacheFresh } from './syncWriter';
-import { applySyncEvent, canStartSync, getPendingSync, getSyncState, setPendingSync } from './syncState';
+import {
+  applySyncEvent,
+  canStartSync,
+  getPendingSync,
+  getSyncState,
+  setPendingSync,
+  setSyncState,
+} from './syncState';
 import { updateBadge } from './badge';
 import { openLmsTab, sendToAnyLmsTab } from './ipc';
 import { getCourse } from '@/data/repos';
@@ -52,7 +59,8 @@ function newRunId(): string {
 export async function startSync(
   reason: 'manual' | 'auto',
 ): Promise<{ started: boolean; runId?: string; reason?: string }> {
-  const gate = await canStartSync(new Date());
+  const now = new Date();
+  const gate = await canStartSync(now);
   if (!gate.ok) return { started: false, reason: gate.reason };
 
   const prefs = await syncPrefs();
@@ -64,20 +72,29 @@ export async function startSync(
     maxAnnouncementBodies: 10,
   });
 
+  // The run is recorded BEFORE it is dispatched: every progress message that
+  // follows is only accepted for a run the state already knows, so writing
+  // `started` afterwards would drop the first updates (and never show one).
+  await applySyncEvent({ type: 'started', runId, at: now.toISOString(), totalCourses: 0 });
+
   const target = await sendToAnyLmsTab(command);
+  const abort = async (reason: string): Promise<{ started: boolean; runId: string; reason: string }> => {
+    await setSyncState(IDLE_STATE);
+    return { started: false, runId, reason };
+  };
   if (!target) {
     // No live LMS tab: open one; the content script re-announces itself on
     // load and the pending flag reroutes the run there (the student may need
     // to sign in first).
     await setPendingSync({ reason, at: new Date().toISOString() });
     await openLmsTab();
-    return { started: false, runId, reason: 'no LMS tab open; opened Home.aspx — sign in if asked' };
+    return abort('No LMS tab was open. The LMS was opened; the sync starts there (sign in if asked).');
   }
 
   await setPendingSync(null);
   const ack = AckSchema.safeParse(target.reply);
-  if (ack.success && !ack.data.accepted) {
-    return { started: false, runId, reason: ack.data.reason ?? 'tab refused the run' };
+  if (!(ack.success && ack.data.accepted)) {
+    return abort(ack.success ? (ack.data.reason ?? 'The LMS tab refused the run.') : 'The LMS tab gave no answer.');
   }
   return { started: true, runId };
 }

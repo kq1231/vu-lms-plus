@@ -6,7 +6,9 @@ import { ExternalLinkIcon } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { SyncControls } from '@/components/sync/SyncControls';
 import { ThemeBridge } from '@/components/app/ThemeBridge';
+import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { countDueWithin24h } from '@/core/categorize/buckets';
@@ -17,7 +19,7 @@ import { initSettings } from '@/settings/useSettings';
 
 void initSettings();
 
-/** Toolbar popup: what is due soon, and the two places to go. Square corners. */
+/** Toolbar popup: what is due soon, a sync button on the shared state, and the two places to go. */
 function Popup() {
   const items = useLiveQuery(listItems);
   const due = items ? countDueWithin24h(items, new Date()) : null;
@@ -25,7 +27,7 @@ function Popup() {
     <div className="flex w-80 flex-col gap-4 bg-background p-4 text-foreground">
       <div className="flex items-baseline justify-between">
         <span className="font-heading text-sm font-semibold">VU LMS Plus</span>
-        <span className="text-muted-foreground text-xs">Today</span>
+        <span className="text-muted-foreground text-xs">Urgent</span>
       </div>
       <div className="flex items-center gap-3">
         <div
@@ -45,9 +47,11 @@ function Popup() {
         </div>
       </div>
       <Separator />
+      <SyncControls />
+      <Separator />
       <div className="grid grid-cols-2 gap-2">
         <Button asChild size="sm" className="w-full">
-          <a href="dashboard.html#/today" target="_blank" rel="noreferrer">
+          <a href="dashboard.html#/dashboard" target="_blank" rel="noreferrer">
             Dashboard
             <ExternalLinkIcon data-icon="inline-end" />
           </a>
@@ -68,6 +72,7 @@ createRoot(root).render(
   <StrictMode>
     <ThemeBridge>
       <Popup />
+      <Toaster position="top-center" />
     </ThemeBridge>
   </StrictMode>,
 );

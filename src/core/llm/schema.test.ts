@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractJson, LLM_BATCH_SIZE, LlmBatchResultSchema } from './schema';
+import { extractJson, LlmBatchResultSchema } from './schema';
 
 const reply = {
   results: [
@@ -41,7 +41,4 @@ describe('announcement AI reply validation', () => {
     expect(LlmBatchResultSchema.safeParse(noId).success).toBe(false);
   });
 
-  it('batches five announcements per call', () => {
-    expect(LLM_BATCH_SIZE).toBe(5);
-  });
 });

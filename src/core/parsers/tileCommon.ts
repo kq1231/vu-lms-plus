@@ -12,6 +12,19 @@ export function hasRepeater(doc: PDocument, repeater: string): boolean {
   return doc.querySelector(`[id^="MainContent_${repeater}_"]`) !== null;
 }
 
+/**
+ * The list page loaded fine but the course has nothing of this kind: the LMS
+ * then renders only the empty table frame (`MainContent_divRecord`, header
+ * row, no tiles). Captured for an empty quiz and assignment list (fixtures
+ * 46-48); the GDB list uses the same frame.
+ */
+export function isEmptyListFrame(doc: PDocument, repeater: string): boolean {
+  return (
+    doc.getElementById('MainContent_divRecord') !== null &&
+    doc.querySelector(`[id^="MainContent_${repeater}_"]`) === null
+  );
+}
+
 /** Tile indexes (0-based) present for a repeater, from its pnl_N containers. */
 export function tileIndexes(doc: PDocument, repeater: string): number[] {
   const indexes = new Set<number>();

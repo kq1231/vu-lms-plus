@@ -96,7 +96,7 @@ export async function createHomeOverlay(ctx: ContentScriptContext): Promise<Home
       if (timeout) clearTimeout(timeout);
       // mount() rebuilds the shadow contents (fresh frame + error states).
       ui.mount();
-      if (frame) frame.src = dashboardUrl('#/today');
+      if (frame) frame.src = dashboardUrl('#/dashboard');
       timeout = setTimeout(() => {
         // Harmless fallback: the dashboard iframe did not load; tell the user
         // and keep the real page usable underneath.

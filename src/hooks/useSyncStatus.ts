@@ -1,34 +1,79 @@
 /**
- * Sync status for the dashboard (M3 d): reads the background-persisted
- * `syncState` record (zod-validated) and subscribes to storage changes, so
- * progress updates stream in while the background coordinates the run.
- * Also exposes the dashboard-side actions (all of them talk to the
- * background only — the dashboard never touches the LMS).
+ * Sync status for every extension page (dashboard, popup): reads the
+ * background-persisted `syncState` record (zod-validated) and subscribes to
+ * storage changes, so progress updates stream in while the background
+ * coordinates the run. One module-level store: whichever page a sync button
+ * is on, it shows the same run.
+ * Also exposes the page-side actions (all of them talk to the background
+ * only — these pages never touch the LMS).
  */
 import { useCallback, useSyncExternalStore } from 'react';
+import { toast } from 'sonner';
 import { browser } from 'wxt/browser';
 
-import { IDLE_STATE, SyncStateSchema, type SyncState } from '@/core/sync/status';
+import { IDLE_STATE, SyncStateSchema, isStaleRunning, type SyncState } from '@/core/sync/status';
 import { DEBUG_CAPTURE_REQUEST, LECTURES_REQUEST, SYNC_REQUEST } from '@/core/sync/protocol';
 import type { DebugCaptureResponse } from '@/core/sync/protocol';
 
-let current: SyncState = IDLE_STATE;
+/** What the pages show: the stored state, plus the "run went silent" case. */
+export interface SyncView {
+  state: SyncState;
+  /** The stored state says running, but no update came for minutes (tab closed mid-run). */
+  silent: boolean;
+}
+
+/** Shown instead of a run that went silent long enough to be given up on. */
+const SILENT_MESSAGE = 'The sync stopped reporting (its LMS tab may have been closed). Start it again.';
+
+let stored: SyncState = IDLE_STATE;
+let view: SyncView = { state: stored, silent: false };
 let started = false;
+let silenceTimer: ReturnType<typeof setInterval> | undefined;
 const listeners = new Set<() => void>();
+
+/** The course whose debug capture is being downloaded right now, if any. */
+let exporting: string | null = null;
+
+function compute(): void {
+  const silent = isStaleRunning(stored, new Date());
+  view =
+    silent && stored.status === 'running'
+      ? {
+          state: { status: 'error', at: stored.startedAt, message: SILENT_MESSAGE, courses: stored.courses },
+          silent: true,
+        }
+      : { state: stored, silent: false };
+}
 
 function emit(): void {
   for (const listener of listeners) listener();
 }
 
+function setStored(next: SyncState): void {
+  stored = next;
+  // A running state only goes "silent" with time: re-check while it runs.
+  if (silenceTimer) clearInterval(silenceTimer);
+    silenceTimer = undefined;
+  if (stored.status === 'running') {
+    silenceTimer = setInterval(
+      () => {
+        compute();
+        emit();
+      },
+      15_000,
+    );
+  }
+  compute();
+  emit();
+}
+
 async function refresh(): Promise<void> {
   try {
-    const stored = await browser.storage.local.get('syncState');
-    const parsed = SyncStateSchema.safeParse(stored['syncState']);
-    current = parsed.success ? parsed.data : IDLE_STATE;
+    const result = await browser.storage.local.get('syncState');
+    setStored(SyncStateSchema.safeParse(result['syncState']).data ?? IDLE_STATE);
   } catch {
-    current = IDLE_STATE;
+    setStored(IDLE_STATE);
   }
-  emit();
 }
 
 function ensureStarted(): void {
@@ -36,12 +81,8 @@ function ensureStarted(): void {
   started = true;
   void refresh();
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !('syncState' in changes)) return;
-    const parsed = SyncStateSchema.safeParse(changes['syncState']?.newValue);
-    if (parsed.success) {
-      current = parsed.data;
-      emit();
-    }
+    if (area !== 'local') return;
+    if ('syncState' in changes) setStored(SyncStateSchema.safeParse(changes['syncState']?.newValue).data ?? IDLE_STATE);
   });
 }
 
@@ -51,14 +92,17 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The persisted sync status (idle/running/done/signin-required/error). */
-export function useSyncStatus(): SyncState {
-  useSyncExternalStore(subscribe, () => current);
-  return current;
+const getView = () => view;
+const getExporting = () => exporting;
+
+/** The persisted sync status (idle/running/done/signin-required/error), shared by every page. */
+export function useSyncStatus(): SyncView {
+  useSyncExternalStore(subscribe, getView);
+  return view;
 }
 
 export interface SyncActions {
-  /** Ask the background to start a sync; resolves to whether it started. */
+  /** Ask the background to start a sync; resolves to whether it started (and why not). */
   startSync(): Promise<{ started: boolean; reason?: string }>;
   /** Open (or focus) the LMS so the student can sign in. */
   openLms(): Promise<void>;
@@ -66,6 +110,12 @@ export interface SyncActions {
   exportDebugCapture(courseCode: string): Promise<string | null>;
   /** Load lectures for one course (on demand, cached 12 h in the background). */
   loadLectures(courseCode: string): Promise<{ ok: boolean; cached?: boolean; error?: string }>;
+}
+
+/** The course whose debug capture is downloading now (its button shows a spinner), or null. */
+export function useDebugCaptureBusy(): string | null {
+  useSyncExternalStore(subscribe, getExporting);
+  return exporting;
 }
 
 function downloadHtml(courseCode: string, html: string): void {
@@ -86,7 +136,10 @@ export function useSyncActions(): SyncActions {
     const response = (await browser.runtime.sendMessage({ type: SYNC_REQUEST }).catch(() => undefined)) as
       | { started?: boolean; reason?: string }
       | undefined;
-    return { started: response?.started === true, reason: response?.reason };
+    const started = response?.started === true;
+    // A refused or rerouted start is said out loud: the button alone would look dead.
+    if (!started) toast.info('Sync not started', { description: response?.reason ?? 'The background worker did not answer.' });
+    return { started, reason: response?.reason };
   }, []);
 
   const openLms = useCallback(async () => {
@@ -94,12 +147,27 @@ export function useSyncActions(): SyncActions {
   }, []);
 
   const exportDebugCapture = useCallback(async (courseCode: string) => {
-    const response = (await browser.runtime
-      .sendMessage({ type: DEBUG_CAPTURE_REQUEST, courseCode })
-      .catch(() => undefined)) as DebugCaptureResponse | undefined;
-    if (!response || response.error || !response.html) return response?.error ?? null;
-    downloadHtml(courseCode, response.html);
-    return null;
+    if (exporting) return 'A debug capture is already downloading.';
+    exporting = courseCode;
+    emit();
+    try {
+      const response = (await browser.runtime
+        .sendMessage({ type: DEBUG_CAPTURE_REQUEST, courseCode })
+        .catch(() => undefined)) as DebugCaptureResponse | undefined;
+      const error = response?.error ?? (response?.html ? undefined : 'The LMS tab did not answer.');
+      if (error || !response?.html) {
+        toast.error(`Debug capture for ${courseCode} failed`, {
+          description: `${error} The capture is kept only by the LMS tab that ran the sync, until that tab is reloaded.`,
+        });
+        return error ?? null;
+      }
+      downloadHtml(courseCode, response.html);
+      toast.success(`Debug capture for ${courseCode} downloaded`);
+      return null;
+    } finally {
+      exporting = null;
+      emit();
+    }
   }, []);
 
   const loadLectures = useCallback(async (courseCode: string) => {

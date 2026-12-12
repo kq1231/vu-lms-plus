@@ -173,19 +173,30 @@ test('second sync from the dashboard never duplicates items', async () => {
       }),
   );
   expect(await readSyncState()).toBeUndefined();
+  // Slow enough to catch the run in the act.
+  await writeSettings(session, { syncPrefs: { intervalMinutes: 180, syncOnOpen: false, requestDelayMs: 250 } });
   await dash.getByRole('button', { name: /Sync now/ }).click();
-  await waitForStatus(['running', 'done'], 15_000);
+
+  // The run is visible on the button's page WHILE it runs (it used to look dead:
+  // the state never became "running", so every progress update was dropped).
+  await expect(dash.getByRole('button', { name: /Syncing/ })).toBeVisible({ timeout: 15_000 });
+  await expect(dash.getByText(/Course \d+ of \d+: CS101/)).toBeVisible({ timeout: 30_000 });
+  const during = await readSyncState();
+  expect(during!['status']).toBe('running');
+
   const state = await waitForStatus(['done'], 90_000);
   expect(state['status']).toBe('done');
   // The broken course is reported again while the others succeed.
   expect((state['courses'] as Array<{ ok: boolean }>).filter((course) => course.ok)).toHaveLength(7);
+  await expect(dash.getByText(/Synced 7 of 8 courses at/)).toBeVisible();
 
   const after = await readCounts();
   expect(after).toEqual(before);
   await dash.close();
+  await writeSettings(session, { syncPrefs: { intervalMinutes: 180, syncOnOpen: false, requestDelayMs: 40 } });
 });
 
-test('Today and Deadlines render the synced items', async () => {
+test('Dashboard and Deadlines render the synced items', async () => {
   const dash = await openDashboard('#/deadlines');
   // Fixture items are all closed: they list here or the view says nothing is open.
   await expect(dash.getByText(/Nothing open|Overdue|Today|Tomorrow|This week|Later/).first()).toBeVisible();
@@ -208,6 +219,62 @@ test('Inbox lists announcements with a Process with AI button', async () => {
   const dash = await openDashboard('#/inbox');
   await expect(dash.getByRole('button', { name: /Process with AI/ })).toBeVisible();
   await expect(dash.locator('[data-slot="accordion-item"]').first()).toBeVisible();
+  await dash.close();
+});
+
+test('a sync started from the dashboard is shown on the LMS floating menu too', async () => {
+  await mockControl('/__mock/reset');
+  const page = await session.context.newPage();
+  await page.goto(`${MOCK}/Home.aspx`, { waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  await writeSettings(session, { syncPrefs: { intervalMinutes: 180, syncOnOpen: false, requestDelayMs: 250 } });
+
+  const dash = await openDashboard('#/dashboard');
+  await dash.getByRole('button', { name: /Sync now/ }).click();
+  await waitForStatus(['running'], 15_000);
+
+  // The menu's Sync item reads the same stored state, not events of its own tab.
+  const syncLabel = () =>
+    page.evaluate(
+      () =>
+        [...(document.querySelector('vlp-floating')?.shadowRoot?.querySelectorAll('.vlp-item') ?? [])]
+          .find((item) => item.textContent?.startsWith('Sync'))
+          ?.querySelector('.vlp-state')?.textContent,
+    );
+  await expect.poll(syncLabel, { timeout: 30_000 }).toMatch(/Syncing|Course \d+ of \d+/);
+  await waitForStatus(['done'], 90_000);
+  await expect.poll(syncLabel, { timeout: 15_000 }).toMatch(/Synced 7 of 8 courses/);
+  await dash.close();
+  await page.close();
+  await writeSettings(session, { syncPrefs: { intervalMinutes: 180, syncOnOpen: false, requestDelayMs: 40 } });
+});
+
+test('the AI activity window explains a failure and offers the log', async () => {
+  const dash = await openDashboard('#/inbox');
+  // No AI provider is configured in this profile: the run must say so, visibly.
+  await dash.getByRole('button', { name: /Process with AI/ }).click();
+  const window = dash.getByRole('dialog', { name: /AI activity/ });
+  await expect(window).toBeVisible();
+  await expect(window.getByText(/Stopped —/)).toBeVisible({ timeout: 15_000 });
+  await expect(window.getByText(/Add your AI provider/).first()).toBeVisible();
+
+  // A typed message reaches the run (here it fails the same way: no provider).
+  await window.getByRole('textbox', { name: 'Message to the AI' }).fill('Make the summaries shorter');
+  await window.getByRole('button', { name: 'Send message' }).click();
+  await expect(window.getByText('› Make the summaries shorter')).toBeVisible({ timeout: 15_000 });
+  await expect(window.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+
+  // The run outlives the page: come back and the failure is still reported.
+  await window.getByRole('button', { name: 'Hide', exact: true }).click();
+  await dash.getByRole('link', { name: 'Deadlines' }).first().click();
+  await expect(dash).toHaveURL(/#\/deadlines/);
+  await dash.goBack();
+  await expect(dash.getByText(/Last AI run stopped/)).toBeVisible();
+
+  const downloadPromise = dash.waitForEvent('download', { timeout: 15_000 });
+  await dash.getByRole('button', { name: /^Log$/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^vlp-ai-log-/);
   await dash.close();
 });
 

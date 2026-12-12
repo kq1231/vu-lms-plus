@@ -37,8 +37,8 @@ import {
 import { onSyncCourse, onContentReady, onSyncFinished, onSyncProgress, runLecturesRequest, startSync } from '@/bg/syncRunner';
 import { registerLmsTab } from '@/bg/lmsTabs';
 import { openLmsPage, openLmsTab, sendToAnyLmsTab } from '@/bg/ipc';
-import { processNewAnnouncements } from '@/bg/llmProcess';
-import { LLM_PROCESS } from '@/core/llm/schema';
+import { processNewAnnouncements, sendAiMessage, stopAiRun } from '@/bg/llmProcess';
+import { LLM_PROCESS, LLM_SEND, LLM_STOP, LlmSendMessageSchema } from '@/core/llm/schema';
 import { updateBadge } from '@/bg/badge';
 
 /** Dispatch one runtime message; replies where a reply is expected. */
@@ -80,6 +80,11 @@ async function handleMessage(raw: unknown, sender: Browser.runtime.MessageSender
     // Announcement AI processing: only ever on the student's click.
     case LLM_PROCESS:
       return processNewAnnouncements();
+    case LLM_STOP:
+      return { ok: stopAiRun() };
+    case LLM_SEND:
+      if (!LlmSendMessageSchema.safeParse(raw).success) return { sent: 'ignored' as const };
+      return { sent: sendAiMessage(LlmSendMessageSchema.parse(raw).text) };
     case OPEN_LMS_PAGE: {
       const request = OpenLmsPageMessageSchema.safeParse(raw);
       if (!request.success) return { ok: false };

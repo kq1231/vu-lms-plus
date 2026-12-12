@@ -7,6 +7,7 @@
  * Results are requested through TOOL CALLING (function calling), which
  * current models follow more reliably than "reply with JSON". The plain-JSON
  * path remains as a fallback for models or gateways without tool support.
+ * The requests themselves live in src/llm/call.ts.
  */
 import type { LlmConfig } from '@/core/schemas';
 
@@ -28,7 +29,6 @@ export const PRESETS: ProviderPreset[] = [
 ];
 
 export const ANTHROPIC_VERSION = '2023-06-01';
-const TIMEOUT_MS = 90_000;
 
 function trimBase(baseUrl: string): string {
   return baseUrl.trim().replace(/\/+$/, '');
@@ -64,14 +64,15 @@ export interface LlmReply {
   toolInput: unknown;
 }
 
-export class LlmError extends Error {}
-
-/** Send one prompt, requesting a tool call, and return the reply. */
-export async function callLlm(config: LlmConfig, prompt: string, tool?: LlmTool): Promise<LlmReply> {
-  const provider = (config.provider === 'openai' ? 'openai' : 'anthropic') as LlmProvider;
-  if (!config.baseUrl || !config.model || !config.apiKey) {
-    throw new LlmError('Add the provider, base URL, model and API key in Settings first.');
-  }
+/** Headers and body of one request, streamed or not. */
+export function requestFor(
+  provider: LlmProvider,
+  config: LlmConfig,
+  prompt: string,
+  tool: LlmTool | undefined,
+  stream: boolean,
+  maxTokens: number,
+): { headers: Record<string, string>; body: string } {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   let body: string;
   if (provider === 'anthropic') {
@@ -79,7 +80,8 @@ export async function callLlm(config: LlmConfig, prompt: string, tool?: LlmTool)
     headers['anthropic-version'] = ANTHROPIC_VERSION;
     body = JSON.stringify({
       model: config.model,
-      max_tokens: 2000,
+      max_tokens: maxTokens,
+      stream,
       messages: [{ role: 'user', content: prompt }],
       ...(tool
         ? {
@@ -92,6 +94,7 @@ export async function callLlm(config: LlmConfig, prompt: string, tool?: LlmTool)
     headers['Authorization'] = `Bearer ${config.apiKey}`;
     body = JSON.stringify({
       model: config.model,
+      stream,
       messages: [{ role: 'user', content: prompt }],
       ...(tool
         ? {
@@ -103,39 +106,16 @@ export async function callLlm(config: LlmConfig, prompt: string, tool?: LlmTool)
         : {}),
     });
   }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let response: Response;
-  try {
-    response = await fetch(endpointFor(provider, config.baseUrl), {
-      method: 'POST',
-      headers,
-      body,
-      signal: controller.signal,
-    });
-  } catch (error) {
-    throw new LlmError(
-      error instanceof Error && error.name === 'AbortError'
-        ? 'The AI provider timed out.'
-        : `Could not reach the AI provider: ${String(error)}`,
-    );
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const text = await response.text();
-  if (!response.ok) {
-    throw new LlmError(`The AI provider answered HTTP ${response.status}: ${text.slice(0, 300)}`);
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new LlmError('The AI provider returned something that is not JSON.');
-  }
-  return provider === 'anthropic' ? readAnthropic(parsed) : readOpenAi(parsed);
+  return { headers, body };
 }
+
+export class LlmError extends Error {}
+
+/** What the model streams back, as it comes in (see callLlmStreamed in call.ts). */
+export type LlmStreamEvent =
+  | { type: 'text'; delta: string }
+  /** A tool call started (its name), or more of its JSON arguments arrived. */
+  | { type: 'tool'; name: string; phase: 'start' | 'input'; delta: string };
 
 function parseArguments(value: unknown): unknown {
   if (typeof value !== 'string') return value;
@@ -146,7 +126,18 @@ function parseArguments(value: unknown): unknown {
   }
 }
 
-function readAnthropic(parsed: unknown): LlmReply {
+/** A whole (non-streamed) reply body. */
+export function readWholeReply(provider: LlmProvider, text: string): LlmReply {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new LlmError('The AI provider returned something that is not JSON.');
+  }
+  return provider === 'anthropic' ? readAnthropic(parsed) : readOpenAi(parsed);
+}
+
+export function readAnthropic(parsed: unknown): LlmReply {
   const content = (parsed as { content?: unknown })?.content;
   if (!Array.isArray(content)) throw new LlmError('The AI provider returned no content.');
   let text = '';
@@ -158,7 +149,7 @@ function readAnthropic(parsed: unknown): LlmReply {
   return { text, toolInput };
 }
 
-function readOpenAi(parsed: unknown): LlmReply {
+export function readOpenAi(parsed: unknown): LlmReply {
   const choices = (parsed as { choices?: unknown })?.choices;
   const message = Array.isArray(choices) ? (choices[0] as { message?: Record<string, unknown> })?.message : undefined;
   if (!message) throw new LlmError('The AI provider returned no message.');

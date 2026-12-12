@@ -1,54 +1,28 @@
 /**
- * Sync card (M3 d): the dashboard's sync surface — Sync button with live
- * progress, last-sync line, per-course results, the "Please sign in" state
- * and per-failed-course debug-capture export. Pure shadcn + Lucide; it talks
- * to the background only (useSyncStatus).
+ * Sync card (M3 d) on the Courses page: the shared sync control on top of the
+ * per-course results of the last run, with a per-failed-course debug-capture
+ * download (spinner while it downloads, result reported as a toast).
+ * Pure shadcn + Lucide; it talks to the background only (useSyncStatus).
  */
-import {
-  AlertTriangleIcon,
-  CheckCircle2Icon,
-  CircleAlertIcon,
-  DownloadIcon,
-  LogInIcon,
-  RefreshCwIcon,
-  XCircleIcon,
-} from 'lucide-react';
+import { CircleAlertIcon, DownloadIcon, XCircleIcon, CheckCircle2Icon } from 'lucide-react';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { useSyncActions, useSyncStatus } from '@/hooks/useSyncStatus';
-import type { CourseRunSummary, SyncState } from '@/core/sync/status';
+import { SyncControls } from '@/components/sync/SyncControls';
+import type { CourseRunSummary } from '@/core/sync/status';
+import { useDebugCaptureBusy, useSyncActions, useSyncStatus } from '@/hooks/useSyncStatus';
 
-function formatTime(iso: string | undefined): string {
-  if (!iso) return 'never';
-  const at = new Date(iso);
-  return Number.isNaN(at.getTime()) ? 'unknown' : at.toLocaleString();
-}
-
-function lastFinishedAt(state: SyncState): string | undefined {
-  return state.status === 'done' ? state.finishedAt : undefined;
-}
-
-function CourseLine({
-  course,
-  onExport,
-}: {
+function CourseLine({ course, onExport, exporting }: {
   course: CourseRunSummary;
-  onExport?: (courseCode: string) => void;
+  onExport: (courseCode: string) => void;
+  exporting: boolean;
 }) {
+  const pages = course.pages;
   return (
     <div className="flex flex-col gap-1 py-1.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-medium">
           {course.ok ? (
             <CheckCircle2Icon className="size-4 text-emerald-600" aria-hidden />
@@ -60,81 +34,42 @@ function CourseLine({
         <span className="flex items-center gap-1.5">
           <Badge variant="secondary">{course.items} items</Badge>
           <Badge variant="secondary">{course.announcements} notices</Badge>
-          {!course.ok && onExport ? (
-            <Button variant="ghost" size="sm" onClick={() => onExport(course.courseCode)}>
-              <DownloadIcon data-icon="inline-start" />
-              Debug capture
+          {!course.ok ? (
+            <Button variant="ghost" size="sm" onClick={() => onExport(course.courseCode)} disabled={exporting}>
+              <DownloadIcon data-icon="inline-start" className={exporting ? 'animate-pulse' : undefined} />
+              {exporting ? 'Capturing…' : 'Debug capture'}
             </Button>
           ) : null}
         </span>
       </div>
+      {/* Every page the run read, so a failure names the exact page. */}
+      {pages.length > 0 ? (
+        <p className="text-muted-foreground text-xs">
+          {pages
+            .map((page) => `${page.kind}: ${page.outcome}${page.itemCount !== undefined ? ` (${page.itemCount})` : ''}`)
+            .join(' · ')}
+        </p>
+      ) : null}
       {course.error ? <p className="text-destructive text-xs">{course.error}</p> : null}
     </div>
   );
 }
 
 export function SyncCard() {
-  const status = useSyncStatus();
+  const { state } = useSyncStatus();
   const actions = useSyncActions();
+  const exportingCourse = useDebugCaptureBusy();
 
-  const running = status.status === 'running';
-  const courses = status.status === 'idle' ? [] : status.courses;
+  const courses = state.status === 'idle' ? [] : state.courses;
   const failed = courses.filter((c) => !c.ok);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <RefreshCwIcon className={running ? 'size-4 animate-spin' : 'size-4'} aria-hidden />
-          LMS sync
-        </CardTitle>
-        <CardDescription>
-          {running
-            ? 'Reading your LMS pages (read-only)…'
-            : `Last successful sync: ${formatTime(lastFinishedAt(status))}`}
-        </CardDescription>
+        <CardTitle>LMS sync</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {status.status === 'signin-required' ? (
-          <Alert variant="destructive">
-            <LogInIcon />
-            <AlertTitle>Please sign in to the LMS</AlertTitle>
-            <AlertDescription className="flex flex-col gap-3">
-              <span>Your session expired, so the sync stopped. Sign in, then sync again.</span>
-              <div>
-                <Button size="sm" onClick={() => void actions.openLms()}>
-                  <LogInIcon data-icon="inline-start" />
-                  Open the LMS
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {status.status === 'error' ? (
-          <Alert variant="destructive">
-            <AlertTriangleIcon />
-            <AlertTitle>Sync failed</AlertTitle>
-            <AlertDescription>{status.message}</AlertDescription>
-          </Alert>
-        ) : null}
-
-        {running ? (
-          <div className="flex flex-col gap-1.5" aria-live="polite">
-            <Progress
-              value={
-                status.progress.total > 0
-                  ? Math.round((status.progress.current / status.progress.total) * 100)
-                  : undefined
-              }
-            />
-            <p className="text-muted-foreground text-xs">
-              Course {status.progress.current + 1} of {Math.max(status.progress.total, 1)}
-              {status.progress.courseCode ? `: ${status.progress.courseCode}` : ''}
-            </p>
-          </div>
-        ) : null}
-
+        <SyncControls size="default" />
         {courses.length > 0 ? (
           <div>
             <Separator className="mb-1" />
@@ -142,25 +77,19 @@ export function SyncCard() {
               <CourseLine
                 key={course.courseCode}
                 course={course}
+                exporting={exportingCourse === course.courseCode}
                 onExport={(code) => void actions.exportDebugCapture(code)}
               />
             ))}
             {failed.length > 0 ? (
               <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                 <CircleAlertIcon className="size-3.5" aria-hidden />
-                {failed.length} course{failed.length === 1 ? '' : 's'} failed; their data was left
-                untouched. Use “Debug capture” to download a sanitized copy of a broken page.
+                {failed.length} course{failed.length === 1 ? '' : 's'} had a problem; their data was left untouched.
+                Use “Debug capture” to download a sanitized copy of a broken page.
               </p>
             ) : null}
           </div>
         ) : null}
-
-        <div>
-          <Button onClick={() => void actions.startSync()} disabled={running}>
-            <RefreshCwIcon data-icon="inline-start" />
-            {running ? 'Syncing…' : 'Sync now'}
-          </Button>
-        </div>
       </CardContent>
     </Card>
   );

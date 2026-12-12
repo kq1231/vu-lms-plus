@@ -94,6 +94,8 @@
 .vlp-item .vlp-state {
   font-size: 11px;
   color: #a1a1aa;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .vlp-item .vlp-state.vlp-on {

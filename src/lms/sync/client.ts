@@ -1,9 +1,9 @@
 /**
  * Content-script side of the sync engine (M3): registers this LMS tab with
  * the background, answers the background's commands (sync run, lectures
- * fetch, debug capture) and streams progress/results back. Also exposes a
- * tiny local event emitter so the floating panel can show live progress
- * without going through the background.
+ * fetch, debug capture) and streams progress/results back. The floating
+ * panel reads the persisted state through onStoredSyncState, the same record
+ * the dashboard and popup show.
  */
 import { browser } from 'wxt/browser';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
@@ -21,40 +21,45 @@ import {
   SYNC_FINISHED,
   SYNC_PROGRESS,
   SYNC_RUN,
+  SyncPingCommandSchema,
   SyncCourseMessageSchema,
   SyncFinishedMessageSchema,
   SyncProgressMessageSchema,
   SyncRunCommandSchema,
 } from '@/core/sync/protocol';
-import type { Ack } from '@/core/sync/protocol';
+import { PingReplySchema, type Ack, type PingReply } from '@/core/sync/protocol';
+import { IDLE_STATE, SyncStateSchema, type SyncState } from '@/core/sync/status';
 import { runSync } from './engine';
 import { runLectures } from './lectures';
 import { exportDebugCapture } from './debug-capture';
 import { SignInRequiredError } from './fetcher';
 
-export type SyncUiStatus = 'idle' | 'running' | 'done' | 'signin-required' | 'error';
+const STATE_KEY = 'syncState';
 
-export interface SyncUiEvent {
-  status: SyncUiStatus;
-  progress?: { current: number; total: number; courseCode?: string };
-  message?: string;
-}
-
-const localListeners = new Set<(event: SyncUiEvent) => void>();
-let lastEvent: SyncUiEvent = { status: 'idle' };
 let runInFlight = false;
 let initialized = false;
 
-function emit(event: SyncUiEvent): void {
-  lastEvent = event;
-  for (const listener of localListeners) listener(event);
-}
-
-/** Subscribe to local sync events (floating panel). Fires with the last one. */
-export function onSyncUiEvent(listener: (event: SyncUiEvent) => void): () => void {
-  localListeners.add(listener);
-  listener(lastEvent);
-  return () => localListeners.delete(listener);
+/**
+ * The persisted sync state, the single source of truth every sync button
+ * reads (dashboard, popup and the floating menu on the LMS): a run started
+ * from the dashboard shows its progress on the LMS page too, and the other
+ * way round. Fires with the stored state once it is read, then on change.
+ */
+export function onStoredSyncState(listener: (state: SyncState) => void): () => void {
+  const read = (value: unknown): void => {
+    const parsed = SyncStateSchema.safeParse(value);
+    listener(parsed.success ? parsed.data : IDLE_STATE);
+  };
+  void browser.storage.local
+    .get(STATE_KEY)
+    .then((stored) => read(stored[STATE_KEY]))
+    .catch(() => undefined);
+  const onChanged = (changes: Record<string, { newValue?: unknown }>, area: string): void => {
+    if (area !== 'local' || !(STATE_KEY in changes)) return;
+    read(changes[STATE_KEY]?.newValue);
+  };
+  browser.storage.onChanged.addListener(onChanged);
+  return () => browser.storage.onChanged.removeListener(onChanged);
 }
 
 async function tell(raw: unknown): Promise<void> {
@@ -74,13 +79,11 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
       return Promise.resolve({ accepted: false, reason: 'a sync is already running in this tab' });
     }
     runInFlight = true;
-    emit({ status: 'running', progress: { current: 0, total: 0 } });
     void runSync({
       runId: run.data.runId,
       delayMs: run.data.delayMs,
       maxAnnouncementBodies: run.data.maxAnnouncementBodies,
       onProgress: (progress) => {
-        emit({ status: 'running', progress });
         const msg = SyncProgressMessageSchema.parse({ type: SYNC_PROGRESS, runId: run.data.runId, progress });
         void tell(msg);
       },
@@ -99,10 +102,6 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
           message: result.message,
         });
         await tell(msg);
-        emit({
-          status: result.outcome === 'done' ? 'done' : result.outcome,
-          message: result.message,
-        });
       })
       .catch((err) => {
         const msg = SyncFinishedMessageSchema.safeParse({
@@ -114,12 +113,16 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
           message: String((err as Error)?.message ?? err),
         });
         if (msg.success) void tell(msg.data);
-        emit({ status: 'error', message: String((err as Error)?.message ?? err) });
       })
       .finally(() => {
         runInFlight = false;
       });
     return Promise.resolve({ accepted: true } satisfies Ack);
+  }
+
+  // -- liveness ping --
+  if (SyncPingCommandSchema.safeParse(raw).success) {
+    return Promise.resolve({ running: runInFlight } satisfies PingReply);
   }
 
   // -- lectures fetch --
@@ -173,7 +176,6 @@ export function initSyncClient(ctx: ContentScriptContext): void {
 
   ctx.onInvalidated(() => {
     initialized = false;
-    localListeners.clear();
     runInFlight = false;
   });
 }

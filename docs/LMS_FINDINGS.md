@@ -86,6 +86,20 @@ All id/name attributes below are read straight from the captured HTML files.
   `InstructorComments.aspx?AssignID=1` (timeline +154.1s).
 - `dom/31/32/35/36` show `InstructorComments.aspx?AssignID=1` (comments tables).
 
+### Empty list pages (captured live 2026-12-12 through "Debug capture")
+
+Sanitized as `fixtures/sanitized/46` (ECO401 assignments), `47` (ENG101 assignments), `48` (VU001 quizzes).
+
+- When a course has nothing of a kind, the LMS renders NO repeater at all: only the
+  table frame `div#MainContent_divRecord` with its header row and no tiles.
+- Quiz list adds `span#MainContent_lblmsgTile.error` — "No quiz exists for this course."
+  (plus an empty `span#MainContent_lblMessage`); the assignment list has an empty
+  `span#MainContent_lblerror.error`.
+- Pages with items carry the same `divRecord` frame next to the tiles (fixtures 26, 29, 24),
+  so "frame present AND no tiles" is the empty-list signature the parsers use (`empty`).
+- Not captured: an empty GDB list; the GDB parser applies the same rule on the strength of
+  the shared frame.
+
 ### GDB page — WAS captured (`dom/24-initial.html`)
 
 - URL `/GDB/Default.aspx` (the course-level GDB list; reached by clicking

@@ -126,6 +126,8 @@ export const AnnouncementSchema = z.object({
   summary: z.string().optional(),
   importance: ImportanceSchema.optional(),
   processedAt: z.string().optional(),
+  /** Why the last AI run could not process it (state "failed"). */
+  aiError: z.string().optional(),
 });
 export type Announcement = z.infer<typeof AnnouncementSchema>;
 

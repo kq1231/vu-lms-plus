@@ -1,143 +1,192 @@
 /**
  * Announcement AI processing (KEEP 5), run by the background ONLY when the
- * student clicks "Process with AI". Announcements go to the provider chosen
- * in Settings, in batches; each reply is validated with zod and retried once.
- * An announcement is marked processed only after its result is saved.
+ * student clicks "Process with AI". ALL pending announcements go to the
+ * provider chosen in Settings in ONE call (fastest: one round trip); the
+ * reply is streamed (so the live window can show it), validated with zod and
+ * retried once. An announcement is marked processed only after its result is
+ * saved, and "failed" with the reason (`aiError`) when the call failed.
+ *
+ * The student stays in charge from the activity window: Stop aborts the
+ * model call (nothing is marked failed), and a typed message is applied to
+ * the next reply — queued while a call is going, or the start of a new run
+ * when idle (then it reworks the previous run's announcements).
+ *
+ * Everything the run does is appended to the persisted `aiRun` record
+ * (core/llm/run) through src/bg/aiRunWriter: progress, the model's text and
+ * tool calls, every error. One run at a time; a second start while one is
+ * going is refused.
  */
 import { browser } from 'wxt/browser';
 
 import {
-  LLM_BATCH_SIZE,
-  LLM_BODY_LIMIT,
-  LLM_TOOL_DESCRIPTION,
-  LLM_TOOL_NAME,
-  LlmBatchResultSchema,
-  LlmToolInputJsonSchema,
-  extractJson,
-  type LlmProcessResponse,
-} from '@/core/llm/schema';
-import { parseLmsDateTime, formatIsoLocal, endOfDay } from '@/core/dates';
-import { buildRetryPrompt, buildUserPrompt, type PromptAnnouncement } from '@/llm/prompt';
-import { callLlm } from '@/llm/providers';
-import { itemIdFor, normalizeTitle, SettingsSchema, type Announcement, type LlmConfig } from '@/core/schemas';
-import { mergeParsedItems } from '@/core/sync/rules';
-import type { ParsedItem } from '@/core/parsers/models';
+  AI_ALREADY_RUNNING,
+  AI_RUN_KEY,
+  AI_STOPPED,
+  AI_LOG_MAX_CHARS,
+  AiRunStateSchema,
+  aiRunStale,
+  type AiRunState,
+} from '@/core/llm/run';
+import type { LlmBatchResult, LlmProcessResponse } from '@/core/llm/schema';
+import { SettingsSchema, type Announcement } from '@/core/schemas';
+import { AiRunWriter } from './aiRunWriter';
+import { askReport, saveReport } from './aiBatch';
 import { db } from '@/data/db';
 
-/** "2026-12-15" (or any parseable date) as local end-of-day ISO; null when absent or unusable. */
-export function dateToIsoOrNull(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const parsed = parseLmsDateTime(value) ?? (Number.isNaN(Date.parse(value)) ? null : new Date(value));
-  return parsed ? formatIsoLocal(endOfDay(parsed)) : null;
+
+async function readAiRun(): Promise<AiRunState | null> {
+  try {
+    const stored = await browser.storage.local.get(AI_RUN_KEY);
+    const parsed = AiRunStateSchema.safeParse(stored[AI_RUN_KEY]);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }
 
-function firstHttpLink(links: Array<{ href: string; text: string }> | undefined): string | undefined {
-  return links?.find((link) => /^https?:\/\//i.test(link.href))?.href;
+interface ActiveRun {
+  abort: AbortController;
+  /** Messages typed while a call is going; each starts one more turn. */
+  inbox: string[];
+  writer: AiRunWriter;
 }
 
-/** One tracked event becomes an Item; the next sync merges it with the LMS version. */
-export function itemFromEvent(announcement: Announcement, event: { kind: 'quiz' | 'assignment' | 'gdb' | 'exam' | 'session' | 'notice' | 'lecture' | 'lab'; title: string; start_date: string | null; end_date: string | null; link: string | null }): ParsedItem & { link?: string } {
-  const start = dateToIsoOrNull(event.start_date);
-  return {
-    courseCode: announcement.courseCode,
-    type: event.kind,
-    title: event.title,
-    normalizedTitle: normalizeTitle(event.title),
-    startDate: start ?? undefined,
-    dueDate: dateToIsoOrNull(event.end_date) ?? start ?? announcement.postedDate,
-    status: 'todo',
-    link: (event.link && /^https?:\/\//i.test(event.link) ? event.link : undefined) ?? firstHttpLink(announcement.links),
+let active: ActiveRun | null = null;
+
+/** Stop the running run (the activity window's Stop button). False when none is going. */
+export function stopAiRun(): boolean {
+  if (!active) return false;
+  active.abort.abort();
+  return true;
+}
+
+/** A message typed in the activity window: queued for the running run, or starts one. */
+export function sendAiMessage(text: string): 'ignored' | 'queued' | 'started' {
+  const message = text.trim();
+  if (!message) return 'ignored';
+  if (active) {
+    active.inbox.push(message);
+    active.writer.log('user', message);
+    active.writer.log('step', 'Message received; it is applied to the next reply.');
+    return 'queued';
+  }
+  void processNewAnnouncements(() => new Date(), message).catch(() => undefined);
+  return 'started';
+}
+
+/**
+ * Process every new (or previously failed) announcement in one call. With an
+ * `instruction` and nothing pending, the previous run's announcements are
+ * reworked instead.
+ */
+export async function processNewAnnouncements(
+  now: () => Date = () => new Date(),
+  instruction = '',
+): Promise<LlmProcessResponse> {
+  if (active) return { ok: false, processed: 0, failed: 0, error: AI_ALREADY_RUNNING };
+  const previous = await readAiRun();
+  // A run the worker no longer owns (it was stopped mid-run) may be replaced.
+  if (previous?.status === 'running' && !aiRunStale(previous, now())) {
+    return { ok: false, processed: 0, failed: 0, error: AI_ALREADY_RUNNING };
+  }
+
+  const writer = new AiRunWriter(now);
+  // The student's message is echoed even when the run cannot start.
+  if (instruction.trim()) writer.log('user', instruction.trim());
+  const refuse = async (error: string): Promise<LlmProcessResponse> => {
+    writer.log('error', error);
+    writer.finish('error', error);
+    await writer.flush();
+    return { ok: false, processed: 0, failed: 0, error };
   };
-}
 
-async function processBatch(config: LlmConfig, batch: Announcement[]): Promise<{ ok: boolean; error?: string }> {
-  const promptAnnouncements: PromptAnnouncement[] = batch.map((a) => ({
-    id: a.id,
-    courseCode: a.courseCode,
-    title: a.title,
-    postedDate: a.postedDate,
-    body: a.body.slice(0, LLM_BODY_LIMIT),
-  }));
-  const tool = { name: LLM_TOOL_NAME, description: LLM_TOOL_DESCRIPTION, inputSchema: LlmToolInputJsonSchema };
-  // Prefer the tool call's arguments; fall back to JSON in the text.
-  const payloadOf = (reply: { text: string; toolInput: unknown }) =>
-    reply.toolInput !== null && reply.toolInput !== undefined ? reply.toolInput : extractJson(reply.text);
-  let reply = await callLlm(config, buildUserPrompt(promptAnnouncements), tool);
-  let parsed = LlmBatchResultSchema.safeParse(payloadOf(reply));
-  if (!parsed.success) {
-    reply = await callLlm(config, buildRetryPrompt(promptAnnouncements, parsed.error.message.slice(0, 500)), tool);
-    parsed = LlmBatchResultSchema.safeParse(payloadOf(reply));
-    if (!parsed.success) return { ok: false, error: 'The AI reply was not valid JSON, even after one retry.' };
-  }
-  const byId = new Map(parsed.data.results.map((result) => [result.id, result]));
-  if (batch.some((a) => !byId.has(a.id))) {
-    return { ok: false, error: 'The AI reply did not cover every announcement in the batch.' };
-  }
-
-  const now = new Date();
-  await db.transaction('rw', db.announcements, db.items, async () => {
-    for (const announcement of batch) {
-      const result = byId.get(announcement.id)!;
-      await db.announcements.update(announcement.id, {
-        summary: result.summary,
-        importance: result.importance,
-        state: 'processed',
-        processedAt: now.toISOString(),
-      });
-      const tracked = result.events.filter((event) => event.track);
-      if (tracked.length === 0) continue;
-      const existing = await db.items.where('courseCode').equals(announcement.courseCode).toArray();
-      const incoming = tracked.map((event) => itemFromEvent(announcement, event));
-      // Parsed items carry no link; it is applied to the merged items below.
-      const linkFor = new Map(incoming.map((item) => [itemIdFor(item.courseCode, item.type, item.normalizedTitle), item.link]));
-      const report = mergeParsedItems(existing, incoming, now);
-      await db.items.bulkPut(
-        report.items.map((item) => {
-          const link = linkFor.get(item.id);
-          return link ? { ...item, link } : item;
-        }),
-      );
-    }
-  });
-  return { ok: true };
-}
-
-/** Process every new (or previously failed) announcement, five per call. */
-export async function processNewAnnouncements(): Promise<LlmProcessResponse> {
   const stored = await browser.storage.local.get('settings');
   const settings = SettingsSchema.safeParse(stored['settings']);
-  if (!settings.success) return { ok: false, processed: 0, failed: 0, error: 'Settings could not be read.' };
+  if (!settings.success) return refuse('Settings could not be read.');
   const config = settings.data.llm;
   if (!config.provider || !config.baseUrl || !config.model || !config.apiKey) {
-    return { ok: false, processed: 0, failed: 0, error: 'Add your AI provider, base URL, model and API key in Settings first.' };
+    return refuse('Add your AI provider, base URL, model and API key in Settings first.');
   }
-  const pending = await db.announcements
+  let targets = await db.announcements
     .where('state')
     .anyOf('new', 'failed')
     .toArray();
-  if (pending.length === 0) return { ok: true, processed: 0, failed: 0 };
-
-  let processed = 0;
-  let failed = 0;
-  let lastError: string | undefined;
-  for (let index = 0; index < pending.length; index += LLM_BATCH_SIZE) {
-    const batch = pending.slice(index, index + LLM_BATCH_SIZE);
-    try {
-      const result = await processBatch(config, batch);
-      if (result.ok) {
-        processed += batch.length;
-        continue;
-      }
-      lastError = result.error;
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error);
-    }
-    // Nothing partial is saved for a failed batch; stop instead of spending more calls.
-    failed = pending.length - processed;
-    await db.announcements.bulkUpdate(
-      batch.map((a) => ({ key: a.id, changes: { state: 'failed' as const } })),
-    );
-    break;
+  if (targets.length === 0 && instruction && previous) {
+    targets = (await db.announcements.bulkGet(previous.ids)).filter((a): a is Announcement => a !== undefined);
   }
-  return { ok: failed === 0, processed, failed, error: lastError };
+  if (targets.length === 0) {
+    writer.patch({ total: 0, ids: [] });
+    writer.log(
+      'ok',
+      instruction
+        ? 'Nothing to rework: there is no earlier AI run to apply your message to.'
+        : 'Nothing to process: every announcement already has a summary.',
+    );
+    writer.finish('done');
+    await writer.flush();
+    return { ok: true, processed: 0, failed: 0 };
+  }
+
+  const run: ActiveRun = { abort: new AbortController(), inbox: [], writer };
+  active = run;
+  try {
+    writer.patch({ total: targets.length, ids: targets.map((a) => a.id) });
+    writer.log(
+      'step',
+      `${instruction ? 'Reworking' : 'Sending all'} ${targets.length} announcement${targets.length === 1 ? '' : 's'} to ${config.model} in one call.`,
+    );
+    await writer.flush();
+
+    // Turns until the model's report stands and no message is waiting.
+    let report: LlmBatchResult | undefined;
+    let lastError = '';
+    let stopped = false;
+    let instructionForTurn: string | undefined = instruction || undefined;
+    while (true) {
+      const outcome = await askReport(config, targets, writer, {
+        instruction: instructionForTurn,
+        previous: report,
+        signal: run.abort.signal,
+      });
+      if (!outcome.ok) {
+        ({ error: lastError, stopped } = outcome);
+        writer.log('error', stopped ? AI_STOPPED : `Not saved: ${lastError}`);
+      } else {
+        try {
+          await saveReport(targets, outcome.report);
+          report = outcome.report;
+          lastError = '';
+          writer.log(
+            'ok',
+            `Saved ${targets.length}: ` +
+              outcome.report.results
+                .map((entry) => `${targets.find((a) => a.id === entry.id)?.title ?? entry.id} (${entry.importance})`)
+                .join('; '),
+          );
+        } catch (error) {
+          lastError = `The result could not be saved: ${String(error)}`;
+          writer.log('error', `Not saved: ${lastError}`);
+        }
+      }
+      if (stopped) break;
+      const next = run.inbox.splice(0).join('\n');
+      if (!next) break;
+      instructionForTurn = next;
+    }
+
+    const failed = stopped ? 0 : report ? 0 : targets.length;
+    if (failed > 0) {
+      await db.announcements.bulkUpdate(
+        targets.map((a) => ({ key: a.id, changes: { state: 'failed' as const, aiError: lastError } })),
+      );
+    }
+    // Stopped: every announcement keeps the state it had, so "Process" simply resumes.
+    writer.patch({ processed: report ? targets.length : 0, failed });
+    writer.finish(stopped ? 'error' : failed === 0 ? 'done' : 'error', stopped ? AI_STOPPED : lastError || undefined);
+    await writer.flush();
+    const processed = report ? targets.length : 0;
+    return { ok: !stopped && failed === 0, processed, failed, error: stopped ? AI_STOPPED : lastError || undefined };
+  } finally {
+    active = null;
+  }
 }

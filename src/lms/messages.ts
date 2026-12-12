@@ -12,26 +12,24 @@ import { browser } from 'wxt/browser';
 import { SyncRequestMessageSchema, SYNC_REQUEST, type Ack } from '@/core/sync/protocol';
 
 export { SYNC_REQUEST };
-export type SyncRequestResult = 'sent' | 'no-listener-yet' | 'busy';
 
 /**
  * Ask the background worker to run a full read-only sync. Strictly
  * read-only: this only asks the background to start; the content script
- * itself posts nothing on behalf of the UI (plan §5).
+ * itself posts nothing on behalf of the UI (plan §5). Progress arrives
+ * through the persisted sync state (onStoredSyncState), not the reply.
  */
-export async function requestSync(): Promise<SyncRequestResult> {
-  const message = { type: SYNC_REQUEST } as const;
-  const parsed = SyncRequestMessageSchema.safeParse(message);
-  if (!parsed.success) return 'no-listener-yet'; // unreachable; keeps the contract honest
+export async function requestSync(): Promise<{ sent: boolean; reason?: string }> {
+  const message = SyncRequestMessageSchema.safeParse({ type: SYNC_REQUEST } as const);
+  // Unreachable; keeps the contract honest.
+  if (!message.success) return { sent: false, reason: 'The sync request was malformed.' };
   try {
-    const response = await browser.runtime.sendMessage(parsed.data);
-    if (response && typeof response === 'object' && 'started' in response) {
-      return response.started ? 'sent' : 'busy';
-    }
-    return 'sent';
+    const response = (await browser.runtime.sendMessage(message.data)) as { started?: boolean; reason?: string } | undefined;
+    if (response?.started === true) return { sent: true };
+    return { sent: false, reason: response?.reason ?? 'The background worker did not answer.' };
   } catch {
     // "Could not establish connection. Receiving end does not exist."
-    return 'no-listener-yet';
+    return { sent: false, reason: 'The background worker did not answer.' };
   }
 }
 

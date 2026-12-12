@@ -129,4 +129,13 @@ Scope changed to a personal MVP (no publishing). Done and verified on fixtures:
 - Dark theme on all LMS pages: CSS invert filter, switch in Settings and the floating panel. The M5 restyle skin is removed.
 - Deferred: lectures/pacing, onboarding, export/import, popup work, store listing.
 - Tests: 133 unit + 17 browser (mock LMS; real vulms.vu.edu.pk is blocked in tests).
+- 2026-12-12 (after the first live use) —
+  - Sync buttons looked dead: the background never wrote the `started` event, so the state never became `running` and every progress update was dropped. Fixed; one `SyncControls` (button + status line + progress) on the Dashboard, Courses and the popup, and the LMS floating menu reads the same stored state. Refused starts and failed debug captures now say why (toasts); a run whose tab went away is detected by pinging the LMS tabs.
+  - Empty quiz/assignment/GDB lists (CS201, ENG101, VU001 failed as "unrecognised") parse as `empty` — the LMS renders only the `MainContent_divRecord` frame. Fixtures 46-48 are the debug captures.
+  - AI: the run is a persisted record (`aiRun`) — the button keeps its state across pages, one run at a time, the reason is stored on each failed announcement (`aiError`), and the "AI activity" window shows steps, streamed text, the tool call and errors live (providers are called with `stream: true`); "Download log" exports the run. All pending announcements go to the model in ONE call (was 5 per call, sequentially).
+    The window has a message box (shapes the next reply, or reworks the last run when idle) and Stop.
+    Fixed a bug found on the way: every AI run after the first was refused as "already running".
+  - "Today" is now "Dashboard": urgent (due within 24 h or overdue), important announcements (AI `high`, last 14 days), coming up, recently closed. `/today` redirects.
+  - Course names on the Courses cards are no longer clamped.
+  - Tests: 156 unit + 18 browser. Still not verified live: the streamed AI call against a real provider (covered against a fake SSE stream only).
 - Not verified live: sync against the real LMS with this build, Open in LMS on the real site, the AI call with a real key.

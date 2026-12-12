@@ -5,12 +5,12 @@ import { launchWithExtension } from './helpers';
 
 const extensionPath = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 
-test('dashboard loads with the Today empty state and sidebar', async () => {
+test('dashboard loads with the Dashboard empty state and sidebar', async () => {
   const session = await launchWithExtension(extensionPath);
   const page = await session.context.newPage();
   await page.goto(`${session.extensionOrigin}/dashboard.html#/today`);
-  await expect(page.getByRole('heading', { name: 'Today', exact: true, level: 2 })).toBeVisible();
-  await expect(page.getByText('Nothing open right now')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByText('Nothing needs your attention')).toBeVisible();
   await expect(page.getByText('VU LMS Plus')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Deadlines' })).toBeVisible();
   await page.close();

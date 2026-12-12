@@ -6,6 +6,8 @@
  */
 import { browser } from 'wxt/browser';
 
+import { anyLmsTabSyncing } from './ipc';
+
 import {
   IDLE_STATE,
   reduceSyncEvent,
@@ -50,13 +52,19 @@ export async function setSyncState(state: SyncState): Promise<void> {
 
 /**
  * May a NEW run start? A run may start when none is active, or when the
- * active one is stale (tab closed mid-run — the reducer got no `finished`).
+ * active one is dead: stale, or no LMS tab reports running it (the tab was
+ * closed or reloaded mid-run, so no `finished` ever arrived).
  */
-export async function canStartSync(now: Date): Promise<{ ok: boolean; reason?: string }> {
+export async function canStartSync(
+  now: Date,
+  anyTabSyncing: () => Promise<boolean | null> = anyLmsTabSyncing,
+): Promise<{ ok: boolean; reason?: string }> {
   const state = await getSyncState();
   if (state.status !== 'running') return { ok: true };
-  if (isStaleRunning(state, now)) return { ok: true };
-  return { ok: false, reason: `A sync started at ${state.startedAt} is still running` };
+  if (!isStaleRunning(state, now) && (await anyTabSyncing()) === true) {
+    return { ok: false, reason: 'A sync is already running. Its progress is shown on this page.' };
+  }
+  return { ok: true };
 }
 
 export async function getPendingSync(): Promise<PendingSync | null> {

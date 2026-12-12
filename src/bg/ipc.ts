@@ -5,7 +5,13 @@
  */
 import { browser } from 'wxt/browser';
 
-import { encodeOpenPageCommand, type LmsPageKind } from '@/core/sync/protocol';
+import {
+  SYNC_PING,
+  PingReplySchema,
+  SyncPingCommandSchema,
+  encodeOpenPageCommand,
+  type LmsPageKind,
+} from '@/core/sync/protocol';
 
 import { forgetTab, lastKnownOrigin, originOfTab, registeredTabIds } from './lmsTabs';
 
@@ -29,6 +35,23 @@ export async function sendToAnyLmsTab(message: unknown): Promise<{ tabId: number
     if (reply !== false) return { tabId, reply };
   }
   return null;
+}
+
+/**
+ * Ask every registered LMS tab whether it is running a sync. Returns null
+ * when no tab answers (none is live), else whether at least one is running.
+ * Used to tell a live run from one whose tab simply went away.
+ */
+export async function anyLmsTabSyncing(): Promise<boolean | null> {
+  let answered = false;
+  let running = false;
+  for (const tabId of await registeredTabIds()) {
+    const reply = await sendToTab(tabId, SyncPingCommandSchema.parse({ type: SYNC_PING }));
+    if (reply === false) continue;
+    answered = true;
+    if (PingReplySchema.safeParse(reply).data?.running) running = true;
+  }
+  return answered ? running : null;
 }
 
 /** Open the LMS Home in a new tab (also used for the sign-in flow). */

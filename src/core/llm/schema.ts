@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { ImportanceSchema, ItemTypeSchema } from '../schemas';
 
 export const LLM_PROCESS = 'vlp/llm-process';
-export const LLM_BATCH_SIZE = 5;
 /** Each announcement body is cut to this many characters before sending. */
 export const LLM_BODY_LIMIT = 3500;
 
@@ -55,6 +54,16 @@ export const LlmProcessRequestSchema = z.object({
   type: z.literal(LLM_PROCESS),
 });
 export type LlmProcessRequest = z.infer<typeof LlmProcessRequestSchema>;
+
+/** Stop the running AI run (the activity window's Stop button). */
+export const LLM_STOP = 'vlp/llm-stop';
+/** A message typed in the activity window: queued for the running run's next reply, or starts a run. */
+export const LLM_SEND = 'vlp/llm-send';
+export const LlmSendMessageSchema = z.object({
+  type: z.literal(LLM_SEND),
+  text: z.string().min(1).max(4000),
+});
+export type LlmSendMessage = z.infer<typeof LlmSendMessageSchema>;
 
 export const LlmProcessResponseSchema = z.object({
   ok: z.boolean(),

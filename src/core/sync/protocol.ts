@@ -23,6 +23,7 @@ export const SYNC_RUN = 'vlp/sync-run';
 export const SYNC_PROGRESS = 'vlp/sync-progress';
 export const SYNC_COURSE = 'vlp/sync-course';
 export const SYNC_FINISHED = 'vlp/sync-finished';
+export const SYNC_PING = 'vlp/sync-ping';
 export const OPEN_LMS = 'vlp/open-lms';
 export const OPEN_LMS_PAGE = 'vlp/open-lms-page';
 
@@ -131,6 +132,13 @@ export const ContentReadyMessageSchema = z.object({
 export type ContentReadyMessage = z.infer<typeof ContentReadyMessageSchema>;
 
 export const SyncRequestMessageSchema = z.object({ type: z.literal(SYNC_REQUEST) });
+
+/** Liveness probe: "is this tab running a sync?" — the reply is PingReplySchema. */
+export const SyncPingCommandSchema = z.object({ type: z.literal(SYNC_PING) });
+export type SyncPingCommand = z.infer<typeof SyncPingCommandSchema>;
+
+export const PingReplySchema = z.object({ running: z.boolean() });
+export type PingReply = z.infer<typeof PingReplySchema>;
 
 export const SyncRunCommandSchema = z.object({
   type: z.literal(SYNC_RUN),

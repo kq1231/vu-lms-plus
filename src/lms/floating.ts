@@ -8,7 +8,8 @@
  *    (src/lms/overlay.ts).
  *  - Dark theme: on/off for the LMS dark filter (settings.lmsDark).
  *  - Sync: asks the background to start a read-only sync (M3 engine) and
- *    shows live progress from the local engine events (src/lms/sync/client).
+ *    shows live progress from the persisted sync state — the same record the
+ *    dashboard and popup read, whichever page started the run.
  *  - Capture page: dev builds only, dynamically imported so it is
  *    tree-shaken from production.
  */
@@ -19,7 +20,8 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import floatingCss from './floating.css?inline';
 import { dashboardUrl } from './urls';
 import { requestSync } from './messages';
-import { onSyncUiEvent } from './sync/client';
+import { syncStatusText } from '@/core/sync/status';
+import { onStoredSyncState } from './sync/client';
 import { getLmsDark, onLmsDarkChange, setLmsDark } from '@/lms/dark';
 
 export interface FloatingUiOptions {
@@ -63,7 +65,7 @@ export async function mountFloatingUi(
 
       const openDash = makeItem('Open dashboard');
       openDash.addEventListener('click', () => {
-        window.open(dashboardUrl('#/today'), '_blank');
+        window.open(dashboardUrl('#/dashboard'), '_blank');
         closePanel();
       });
       panel.appendChild(openDash);
@@ -94,11 +96,9 @@ export async function mountFloatingUi(
         syncItem.disabled = true;
         syncState.textContent = 'starting…';
         const result = await requestSync();
-        if (result === 'no-listener-yet') {
-          syncState.textContent = 'unavailable';
-          syncItem.disabled = false;
-        }
-        // 'sent'/'busy': live updates arrive via onSyncUiEvent below.
+        syncItem.disabled = false;
+        // Started: the label follows the stored state below. Refused: say why.
+        if (!result.sent) syncState.textContent = result.reason ?? 'The sync did not start.';
       });
       panel.appendChild(syncItem);
 
@@ -129,27 +129,10 @@ export async function mountFloatingUi(
       }
       void refresh();
 
-      // Live sync progress/status for the menu item (engine runs in this tab).
-      const unsubscribeSync = onSyncUiEvent((event) => {
-        syncItem.disabled = event.status === 'running';
-        switch (event.status) {
-          case 'running': {
-            const { current, total } = event.progress ?? { current: 0, total: 0 };
-            syncState.textContent = total > 0 ? `syncing ${current}/${total}` : 'syncing…';
-            break;
-          }
-          case 'done':
-            syncState.textContent = 'done';
-            break;
-          case 'signin-required':
-            syncState.textContent = 'sign in';
-            break;
-          case 'error':
-            syncState.textContent = 'failed';
-            break;
-          default:
-            syncState.textContent = '';
-        }
+      // Live sync progress/status for the menu item, from the shared state.
+      const unsubscribeSync = onStoredSyncState((state) => {
+        syncItem.disabled = state.status === 'running';
+        syncState.textContent = state.status === 'idle' ? '' : syncStatusText(state);
       });
       ctx.onInvalidated(() => {
         unsubscribeSync();

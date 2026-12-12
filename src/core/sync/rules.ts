@@ -201,8 +201,17 @@ export function mergeAnnouncements(
       body: body || current.body,
       links: links.length > 0 ? links : (current.links ?? []),
       hash,
-      // A processed announcement with new content must be processed again.
-      state: changed && current.state === 'processed' ? 'new' : current.state,
+      // A processed announcement with new content must be processed again:
+      // the old summary, importance and error describe text that is gone.
+      ...(changed
+        ? {
+            state: current.state === 'processed' ? ('new' as const) : current.state,
+            summary: undefined,
+            importance: undefined,
+            processedAt: undefined,
+            aiError: undefined,
+          }
+        : {}),
     });
     if (changed) report.changed.push(row.itemId);
   }

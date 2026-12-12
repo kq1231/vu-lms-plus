@@ -99,6 +99,37 @@ describe('parseGdbs (fixture 24, one GDB tile)', () => {
   });
 });
 
+describe('empty lists (fixtures 46 ECO401/47 ENG101 assignments, 48 VU001 quizzes)', () => {
+  it('a course with no assignments parses as empty, not unrecognised', () => {
+    for (const fixture of [
+      '46-Assignments-StudentAssignmentListView.aspx-ECO401---Economics-empty.html',
+      '47-Assignments-StudentAssignmentListView.aspx-ENG101---English-Comprehension-empty.html',
+    ]) {
+      const result = parseAssignments(load(fixture));
+      expect(result.outcome).toBe('empty');
+    }
+  });
+
+  it('a course with no quizzes parses as empty, not unrecognised', () => {
+    const result = parseQuizzes(load('48-Quiz-QuizList.aspx-VU001---Introduction-to-e-Learning-empty.html'));
+    expect(result.outcome).toBe('empty');
+  });
+
+  it('the frame alone means empty; tiles win when both are present', () => {
+    const frame = parseHtml('<html><body><div id="MainContent_divRecord"></div></body></html>');
+    for (const parse of [parseQuizzes, parseAssignments, parseGdbs]) {
+      expect(parse(frame).outcome).toBe('empty');
+    }
+    const both = parseHtml(
+      '<html><body><h3 class="m-subheader__title">CS101 - X</h3><div id="MainContent_divRecord"></div><div id="MainContent_gvTileRepeaterQuiz_pnl_0">' +
+        '<span id="MainContent_gvTileRepeaterQuiz_lblTitle_0">Quiz 1</span>' +
+        '<span id="MainContent_gvTileRepeaterQuiz_lblStartDate_0">Dec 01, 2026 10:00 AM</span>' +
+        '<span id="MainContent_gvTileRepeaterQuiz_lblEndDate_0">Dec 02, 2026 11:00 PM</span></body></html>',
+    );
+    expect(parseQuizzes(both).outcome).toBe('ok');
+  });
+});
+
 describe('non-ok outcomes for list parsers', () => {
   it('login page -> login-required for every list parser', () => {
     const doc = load('01-initial.html');

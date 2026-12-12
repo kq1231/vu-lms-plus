@@ -11,7 +11,7 @@ import { formatIsoLocal, parseLmsDateTime } from '../dates';
 import type { PDocument } from '../dom';
 import { normalizeTitle } from '../schemas';
 import { isLoginPage } from './detect';
-import { hasRepeater, parseSubmissionText, resolveCourseCode, tileIndexes, tilePostback, tileText } from './tileCommon';
+import { hasRepeater, isEmptyListFrame, parseSubmissionText, resolveCourseCode, tileIndexes, tilePostback, tileText } from './tileCommon';
 import { SkippedRowSchema, type ListParseResult, type ParsedItem, type SkippedRow } from './models';
 
 const REPEATER = 'gvTileRepeaterAssignment';
@@ -65,6 +65,8 @@ export function parseAssignments(doc: PDocument, expectedCourseCode?: string): L
     return { outcome: 'login-required', reason: 'Login page detected' };
   }
   if (!hasRepeater(doc, 'gvTileRepeaterAssignment')) {
+    // No tiles inside the list's empty table frame: the course simply has none.
+    if (isEmptyListFrame(doc, 'gvTileRepeaterAssignment')) return { outcome: 'empty', reason: 'No assignments on this page' };
     return { outcome: 'unrecognised', reason: 'No gvTileRepeaterAssignment repeater found' };
   }
   const courseCode = resolveCourseCode(doc, expectedCourseCode);

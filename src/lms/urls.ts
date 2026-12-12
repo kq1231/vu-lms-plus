@@ -2,6 +2,6 @@
 import { browser } from 'wxt/browser';
 
 /** dashboard.html must be listed in web_accessible_resources (wxt.config.ts). */
-export function dashboardUrl(hash = '#/today'): string {
+export function dashboardUrl(hash = '#/dashboard'): string {
   return browser.runtime.getURL('/dashboard.html') + hash;
 }

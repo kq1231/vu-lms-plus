@@ -10,7 +10,7 @@ import { formatIsoLocal, parseLmsDateTime } from '../dates';
 import type { PDocument } from '../dom';
 import { normalizeTitle } from '../schemas';
 import { isLoginPage } from './detect';
-import { hasRepeater, parseSubmissionText, resolveCourseCode, tileIndexes, tilePostback, tileText } from './tileCommon';
+import { hasRepeater, isEmptyListFrame, parseSubmissionText, resolveCourseCode, tileIndexes, tilePostback, tileText } from './tileCommon';
 import { SkippedRowSchema, type ListParseResult, type ParsedItem, type SkippedRow } from './models';
 
 const REPEATER = 'gvTileRepeaterGDB';
@@ -46,6 +46,8 @@ export function parseGdbs(doc: PDocument, expectedCourseCode?: string): ListPars
     return { outcome: 'login-required', reason: 'Login page detected' };
   }
   if (!hasRepeater(doc, 'gvTileRepeaterGDB')) {
+    // No tiles inside the list's empty table frame: the course simply has none.
+    if (isEmptyListFrame(doc, 'gvTileRepeaterGDB')) return { outcome: 'empty', reason: 'No GDBs on this page' };
     return { outcome: 'unrecognised', reason: 'No gvTileRepeaterGDB repeater found' };
   }
   const courseCode = resolveCourseCode(doc, expectedCourseCode);

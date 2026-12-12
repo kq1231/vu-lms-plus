@@ -11,6 +11,7 @@ import { normalizeTitle } from '../schemas';
 import { isLoginPage } from './detect';
 import {
   hasRepeater,
+  isEmptyListFrame,
   parseSubmissionText,
   resolveCourseCode,
   tileIndexes,
@@ -54,6 +55,8 @@ export function parseQuizzes(doc: PDocument, expectedCourseCode?: string): ListP
     return { outcome: 'login-required', reason: 'Login page detected' };
   }
   if (!hasRepeater(doc, 'gvTileRepeaterQuiz')) {
+    // No tiles inside the list's empty table frame: the course simply has none.
+    if (isEmptyListFrame(doc, 'gvTileRepeaterQuiz')) return { outcome: 'empty', reason: 'No quizzes on this page' };
     return { outcome: 'unrecognised', reason: 'No gvTileRepeaterQuiz repeater found' };
   }
   const courseCode = resolveCourseCode(doc, expectedCourseCode);

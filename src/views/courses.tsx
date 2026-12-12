@@ -27,7 +27,8 @@ function CourseCard({ course }: { course: Course }) {
           <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: course.colorHex }} />
           {course.code}
         </CardTitle>
-        <CardDescription className="line-clamp-2">{course.name}</CardDescription>
+        {/* Never clamped: the full name is what tells look-alike codes apart. */}
+        <CardDescription className="break-words">{course.name}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
         {PAGES.map(({ kind, label }) => (

@@ -176,6 +176,45 @@ export function reduceSyncEvent(state: SyncState, event: SyncEvent): SyncState {
   }
 }
 
+/** Human name of a sync step, for the progress line every sync button shows. */
+const STEP_LABEL: Record<SyncStep, string> = {
+  home: 'course list',
+  quizzes: 'quizzes',
+  assignments: 'assignments',
+  gdb: 'GDBs',
+  announcements: 'announcements',
+  'announcement-body': 'announcement bodies',
+  'course-home': 'course home',
+};
+
+/**
+ * One short line describing a sync state, shared by every surface that shows
+ * sync progress (dashboard, popup, floating menu) so they always agree.
+ */
+export function syncStatusText(state: SyncState): string {
+  switch (state.status) {
+    case 'idle':
+      return 'Not synced yet';
+    case 'running': {
+      const { current, total, courseCode, step } = state.progress;
+      if (total === 0) return step === 'home' ? 'Reading the course list…' : 'Syncing…';
+      const where = [courseCode, step && step !== 'home' ? STEP_LABEL[step] : null].filter(Boolean).join(' · ');
+      return `Course ${Math.min(current + 1, total)} of ${total}${where ? `: ${where}` : ''}…`;
+    }
+    case 'done': {
+      const failed = state.courses.filter((course) => !course.ok).length;
+      if (state.courses.length === 0) return 'Synced';
+      return failed === 0
+        ? `Synced ${state.courses.length} courses`
+        : `Synced ${state.courses.length - failed} of ${state.courses.length} courses`;
+    }
+    case 'signin-required':
+      return 'Sign in to the LMS';
+    default:
+      return 'Sync failed';
+  }
+}
+
 /** A run is stale when it has been "running" far longer than any sync can take. */
 const STALE_RUN_MS = 5 * 60_000;
 
