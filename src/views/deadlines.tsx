@@ -48,9 +48,11 @@ export function DeadlinesView() {
   ];
   const list = (items: Item[]) => {
     const byTime = groupByBucket(items, now);
-    return BUCKETS.map(({ key, title }) =>
-      byTime[key].length === 0 ? null : (
-        <section key={key} className="flex flex-col gap-2" aria-label={title}>
+    // One time group only: its heading says nothing, so the cards stand alone.
+    const groups = BUCKETS.filter(({ key }) => byTime[key].length > 0);
+    return groups.map(({ key, title }) => (
+      <section key={key} className="flex flex-col gap-2" aria-label={title}>
+        {groups.length > 1 ? (
           <h3
             className={
               key === 'overdue'
@@ -61,6 +63,7 @@ export function DeadlinesView() {
             {title}
             <span className="ml-2 tabular-nums">{byTime[key].length}</span>
           </h3>
+        ) : null}
           {byTime[key].map((item: Item) => (
             <ItemCard
               key={item.id}
@@ -68,11 +71,9 @@ export function DeadlinesView() {
               course={data.byCode.get(item.courseCode)}
             />
           ))}
-        </section>
-      ),
-    );
+      </section>
+    ));
   };
-
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Deadlines" description="Everything not archived, grouped by when it ends.">
