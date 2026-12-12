@@ -1,121 +1,150 @@
-import { AlertTriangleIcon, ArrowRightIcon, InboxIcon, LayoutDashboardIcon, MegaphoneIcon, CalendarClockIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
+import { AlertTriangleIcon, CalendarClockIcon, FileQuestionIcon, FlaskConicalIcon, InboxIcon, LayoutDashboardIcon, MessagesSquareIcon } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
+import { AnnouncementList, importantAnnouncements } from '@/components/dashboard/AnnouncementList';
+import { TypeBox } from '@/components/dashboard/TypeBox';
 import { PageHeader } from '@/components/app/PageHeader';
 import { ViewEmpty, ViewLoading } from '@/components/app/ViewStates';
-import { ItemCard, formatPosted, isUrgent } from '@/components/items/ItemCard';
+import { FilterChips } from '@/components/items/FilterChips';
+import { ItemRow } from '@/components/items/ItemRow';
+import { isUrgent } from '@/components/items/ItemCard';
 import { SyncBar } from '@/components/sync/SyncBar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { activeItems, archivedItems } from '@/core/categorize/archive';
+import { filterItems, outcomeOf } from '@/core/categorize/filters';
 import { groupByBucket } from '@/core/categorize/buckets';
-import type { Announcement } from '@/core/schemas';
+import type { ItemType } from '@/core/schemas';
 import { useAiRun } from '@/hooks/useAiRun';
 import { useDashboardData } from '@/hooks/useDashboardData';
+import { useItemFilters } from '@/hooks/useItemFilters';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { listAnnouncements } from '@/data/repos';
+import { cn } from '@/lib/utils';
 
-/** Announcements older than this are no longer "news" for the dashboard. */
-const IMPORTANT_DAYS = 14;
-const IMPORTANT_MAX = 5;
-const UPCOMING_MAX = 6;
+const UPCOMING_MAX = 5;
 
-function SectionHeading({ icon: Icon, title, count, urgent = false, to }: {
+/** Height of the three type boxes; the Coming up panel stretches to end level with them. */
+const BOX_HEIGHT = 'h-72';
+
+/**
+ * An element's top and bottom edges (page coordinates), kept up to date as it
+ * moves or resizes. The element is held in state because it is absent while
+ * the page is still loading.
+ */
+function useEdges<T extends HTMLElement>() {
+  const [element, setElement] = useState<T | null>(null);
+  const [edges, setEdges] = useState<{ top: number; bottom: number } | undefined>(undefined);
+  useEffect(() => {
+    if (!element) return;
+    const update = () => {
+      const rect = element.getBoundingClientRect();
+      setEdges({ top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY });
+    };
+    update();
+    // Also watch the page: a box can move (a panel above it grows) without changing its own size.
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    observer.observe(document.body);
+    return () => observer.disconnect();
+  }, [element]);
+  return [setElement, edges] as const;
+}
+
+/**
+ * A stacked panel. With `style` fixing its height, the content scrolls inside
+ * it (shadcn ScrollArea) instead of growing the card.
+ */
+function Panel({ icon: Icon, title, count, children, action, style }: {
   icon: typeof InboxIcon;
   title: string;
   count?: number;
-  urgent?: boolean;
-  to?: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  style?: CSSProperties;
 }) {
+  const list = <div className="flex flex-col gap-2">{children}</div>;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3
-        className={
-          urgent
-            ? 'text-destructive flex items-center gap-2 text-sm font-semibold'
-            : 'text-muted-foreground flex items-center gap-2 text-sm font-medium'
-        }
-      >
-        <Icon className="size-4" aria-hidden />
-        {title}
-        {count !== undefined ? <span className="tabular-nums">{count}</span> : null}
-      </h3>
-      {to ? (
-        <Button variant="ghost" size="sm" asChild>
-          <Link to={to}>
-            See all
-            <ArrowRightIcon data-icon="inline-end" />
-          </Link>
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
-/** Recent announcements the AI rated "high": deadlines, date changes, exams, required actions. */
-function importantAnnouncements(announcements: Announcement[], now: Date): Announcement[] {
-  const cutoff = now.getTime() - IMPORTANT_DAYS * 24 * 60 * 60 * 1000;
-  return announcements
-    .filter((a) => a.importance === 'high')
-    .filter((a) => {
-      const posted = new Date(a.postedDate).getTime();
-      return !Number.isFinite(posted) || posted >= cutoff;
-    })
-    .sort((a, b) => b.postedDate.localeCompare(a.postedDate))
-    .slice(0, IMPORTANT_MAX);
-}
-
-function AnnouncementRow({ announcement }: { announcement: Announcement }) {
-  return (
-    <Card className="py-3">
-      <CardContent className="flex flex-col gap-1.5 px-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{announcement.courseCode}</Badge>
-          <Badge variant="destructive">Important</Badge>
-          <span className="text-muted-foreground text-xs">{formatPosted(announcement.postedDate)}</span>
-        </div>
-        <p className="text-sm font-medium break-words">{announcement.title}</p>
-        {announcement.summary ? <p className="text-muted-foreground text-sm break-words">{announcement.summary}</p> : null}
-      </CardContent>
+    <Card className="gap-3" style={style}>
+      <CardHeader className="pb-0">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Icon className="size-4" aria-hidden />
+          {title}
+          {count !== undefined ? <span className="text-muted-foreground text-sm font-normal tabular-nums">{count}</span> : null}
+          {action ? <span className="ml-auto font-normal">{action}</span> : null}
+        </CardTitle>
+      </CardHeader>
+      {style ? (
+        <CardContent className="flex min-h-0 flex-1 flex-col">
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="pr-2">{list}</div>
+          </ScrollArea>
+        </CardContent>
+      ) : (
+        <CardContent className="flex flex-col gap-2">{children}</CardContent>
+      )}
     </Card>
   );
 }
 
+function Stat({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-md border p-3">
+      <span className={`text-2xl font-semibold tabular-nums ${alert && value > 0 ? 'text-destructive' : ''}`}>{value}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
+    </div>
+  );
+}
+
 /**
- * Dashboard: one page that says what needs attention first — work due within
- * 24 hours (or overdue), the announcements marked important, what is coming
- * next — instead of a plain "today" list.
+ * Dashboard: two independent columns of stacked panels, so the page reads as
+ * a loose collage rather than a fixed grid — what is urgent, one box each for
+ * quizzes, assignments and GDBs, the important announcements, what is next.
+ * The filter chips narrow every item list on the page.
  */
 export function DashboardView() {
   const data = useDashboardData();
   const announcements = useLiveQuery(listAnnouncements);
+  const filters = useItemFilters('dashboard');
   const ai = useAiRun();
+  const navigate = useNavigate();
+  const [gdbRef, gdbEdges] = useEdges<HTMLDivElement>();
+  const [comingUpRef, comingUpEdges] = useEdges<HTMLDivElement>();
+  // Coming up ends level with the GDB box: as tall as the distance from its own top to that bottom.
+  const comingUpHeight = gdbEdges && comingUpEdges ? gdbEdges.bottom - comingUpEdges.top : undefined;
   if (!data || !announcements) return <ViewLoading label="Loading dashboard" />;
   const { byCode } = data;
   const now = new Date();
-  // Todo items that are still open (submitted/closed ones live in the Archive).
-  const open = activeItems(data.items, now).filter((item) => item.status === 'todo');
-  const groups = groupByBucket(open, now);
-  const urgent = open.filter((item) => isUrgent(item, now));
+
+  // Everything not archived, narrowed by the chips; "open" below means still to do.
+  const items = filterItems(activeItems(data.items, now), filters, now);
+  const todo = items.filter((item) => item.status === 'todo');
+  const urgent = todo.filter((item) => isUrgent(item, now));
+  const groups = groupByBucket(todo, now);
   const upcoming = [...groups.tomorrow, ...groups.this_week, ...groups.later].slice(0, UPCOMING_MAX);
+  const ofKind = (type: ItemType) => items.filter((item) => item.type === type);
+  const count = (outcome: 'open' | 'missed' | 'submitted') => items.filter((item) => outcomeOf(item, now) === outcome).length;
+
   const important = importantAnnouncements(announcements, now);
-  const unprocessed = announcements.filter((a) => a.state === 'new').length;
+  const waiting = announcements.filter((a) => a.state === 'new').length;
   const aiFailed = announcements.filter((a) => a.state === 'failed').length;
   // A closed item that is not archived yet must not vanish silently.
   const archivedIds = new Set(archivedItems(data.items, now).map((item) => item.id));
-  const recentlyClosed = data.items
+  const recentlyClosed = items
     .filter((item) => item.status === 'closed' && !archivedIds.has(item.id))
-    .sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+    .slice(0, 3);
 
-  const nothingToShow =
-    urgent.length === 0 && upcoming.length === 0 && important.length === 0 && recentlyClosed.length === 0;
+  const empty = data.items.length === 0 && announcements.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Dashboard"
-        description="What needs your attention first: urgent work, important announcements, what comes next."
+        description="What needs your attention first. The chips below narrow every list on this page."
       />
       <SyncBar />
 
@@ -125,71 +154,99 @@ export function DashboardView() {
             <AlertTriangleIcon className="size-4" aria-hidden />
             {aiFailed} announcement{aiFailed === 1 ? ' could' : 's could'} not be summarised by AI.
           </p>
-          <Button size="sm" variant="outline" asChild>
-            <Link to="/inbox">
-              <InboxIcon data-icon="inline-start" />
-              See why
-            </Link>
+          <Button size="sm" variant="outline" onClick={() => navigate('/inbox')}>
+            <InboxIcon data-icon="inline-start" />
+            See why
           </Button>
         </div>
       ) : null}
 
-      {urgent.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-label="Urgent">
-          <SectionHeading icon={AlertTriangleIcon} title="Urgent — due within 24 hours or overdue" count={urgent.length} urgent to="/deadlines" />
-          {urgent.map((item) => (
-            <ItemCard key={item.id} item={item} course={byCode.get(item.courseCode)} />
-          ))}
-        </section>
-      ) : null}
+      <FilterChips page="dashboard" items={data.items} courses={data.courses} rows={['course']} />
 
-      <section className="flex flex-col gap-2" aria-label="Important announcements">
-        <SectionHeading icon={MegaphoneIcon} title="Important announcements" count={important.length || undefined} to="/inbox" />
-        {important.length > 0 ? (
-          important.map((announcement) => <AnnouncementRow key={announcement.id} announcement={announcement} />)
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            {unprocessed > 0
-              ? `${unprocessed} announcement${unprocessed === 1 ? ' is' : 's are'} waiting for AI processing — important ones show up here once processed.`
-              : 'No announcement in the last two weeks was marked important.'}
-          </p>
-        )}
-      </section>
-
-      {upcoming.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-label="Coming up">
-          <SectionHeading icon={CalendarClockIcon} title="Coming up" count={open.length - urgent.length} to="/deadlines" />
-          {upcoming.map((item) => (
-            <ItemCard key={item.id} item={item} course={byCode.get(item.courseCode)} />
-          ))}
-          {open.length - urgent.length > upcoming.length ? (
-            <p className="text-muted-foreground text-xs">
-              {open.length - urgent.length - upcoming.length} more on the Deadlines page.
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      {recentlyClosed.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-label="Closed recently">
-          <SectionHeading icon={CalendarClockIcon} title="Closed recently (not archived yet)" count={recentlyClosed.length} to="/archive" />
-          {recentlyClosed.slice(0, 3).map((item) => (
-            <ItemCard key={item.id} item={item} course={byCode.get(item.courseCode)} />
-          ))}
-        </section>
-      ) : null}
-
-      {nothingToShow ? (
+      {empty ? (
         <ViewEmpty
           icon={LayoutDashboardIcon}
-          title="Nothing needs your attention"
-          description={
-            data.items.length === 0
-              ? 'Run a sync to bring in your courses from the LMS.'
-              : 'Nothing is urgent or coming up, and no recent announcement is marked important. New items appear after the next sync.'
-          }
+          title="Nothing here yet"
+          description="Run a sync to bring in your courses from the LMS."
         />
-      ) : null}
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            {/* No height tricks: each box is as tall as its rows. */}
+            {urgent.length > 0 ? (
+              <Panel
+                icon={AlertTriangleIcon}
+                title="Urgent — due within 24 hours or overdue"
+                count={urgent.length}
+                action={
+                  <Button variant="ghost" size="xs" asChild>
+                    <a href="#/deadlines">All deadlines</a>
+                  </Button>
+                }
+              >
+                {urgent.map((item) => (
+                  <ItemRow key={item.id} item={item} course={byCode.get(item.courseCode)} />
+                ))}
+              </Panel>
+            ) : null}
+
+            {/* Three boxes, deliberately not the same width: a loose collage, not a fixed grid.
+                Every box is the same fixed height and scrolls when its list is longer. */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className={BOX_HEIGHT}>
+                <TypeBox icon={FlaskConicalIcon} title="Quizzes" items={ofKind('quiz')} byCode={byCode} />
+              </div>
+              <div className={BOX_HEIGHT}>
+                <TypeBox icon={FileQuestionIcon} title="Assignments" items={ofKind('assignment')} byCode={byCode} />
+              </div>
+              <div ref={gdbRef} className={cn('sm:col-span-2', BOX_HEIGHT)}>
+                <TypeBox icon={MessagesSquareIcon} title="GDBs" items={ofKind('gdb')} byCode={byCode} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <Card className="gap-3">
+              <CardHeader className="pb-0">
+                <CardTitle className="text-base">At a glance</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-2">
+                <Stat label="due within 24 h" value={urgent.length} alert />
+                <Stat label="open" value={count('open')} />
+                <Stat label="missed" value={count('missed')} alert />
+                <Stat label="submitted" value={count('submitted')} />
+              </CardContent>
+            </Card>
+
+            <AnnouncementList announcements={important} waiting={waiting} />
+
+            <div ref={comingUpRef}>
+            <Panel
+              icon={CalendarClockIcon}
+              title="Coming up"
+              count={todo.length - urgent.length}
+              style={comingUpHeight && comingUpHeight > 0 ? { height: comingUpHeight } : undefined}
+            >
+              {upcoming.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nothing else is coming up.</p>
+              ) : (
+                upcoming.map((item) => (
+                  <ItemRow key={item.id} item={item} course={byCode.get(item.courseCode)} date="start" />
+                ))
+              )}
+            </Panel>
+            </div>
+
+            {recentlyClosed.length > 0 ? (
+              <Panel icon={CalendarClockIcon} title="Closed recently" count={recentlyClosed.length}>
+                {recentlyClosed.map((item) => (
+                  <ItemRow key={item.id} item={item} course={byCode.get(item.courseCode)} />
+                ))}
+              </Panel>
+            ) : null}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

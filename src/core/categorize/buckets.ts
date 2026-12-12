@@ -44,15 +44,26 @@ export function groupByBucket(
   return groups;
 }
 
+/**
+ * Whether an item has opened. By whole days: the LMS gives most start dates
+ * without a clock time (stored as end of day), so it counts as open all that
+ * day. No start date at all means it is open.
+ */
+export function hasStarted(item: Item, now: Date): boolean {
+  const start = item.startDate ? parseIsoLocal(item.startDate) : null;
+  return !start || daysBetween(now, start) <= 0;
+}
+
 export type Urgency = 'critical' | 'warning' | 'within24h' | 'normal' | 'none';
 
 /**
  * Urgency: due today (or already overdue, unhandled) = critical/red,
  * tomorrow = amber/warning, anything due within 24 h = highlighted,
- * finished items = none.
+ * finished items and ones not open yet = none.
  */
 export function urgencyFor(item: Item, now: Date): Urgency {
   if (item.status !== 'todo') return 'none';
+  if (!hasStarted(item, now)) return 'none';
   const days = daysBetween(now, parseIsoLocal(item.dueDate) ?? now);
   if (days <= 0) return 'critical'; // overdue or today
   // Within 24 h (clock time) beats the day-based amber: it is the tightest window.
@@ -63,7 +74,7 @@ export function urgencyFor(item: Item, now: Date): Urgency {
 
 /** Todo item due within the next 24 hours (clock time, not day boundary). */
 export function dueWithin24h(item: Item, now: Date): boolean {
-  if (item.status !== 'todo') return false;
+  if (item.status !== 'todo' || !hasStarted(item, now)) return false;
   const due = parseIsoLocal(item.dueDate);
   if (!due) return false;
   const ms = due.getTime() - now.getTime();

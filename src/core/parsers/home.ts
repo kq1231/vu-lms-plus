@@ -45,6 +45,9 @@ export function parseCourseHeader(
   index: number,
   anchor: PElement,
 ): { code: string; name: string } | null {
+  // The anchor's title attribute is the full official name; the visible text
+  // can be cut short by the LMS ("Introduction to Programming ...").
+  const title = anchor.getAttribute('title')?.trim();
   let text = textOf(anchor);
   // The category and credits live in their own spans; strip them from the tail.
   for (const suffix of [
@@ -54,9 +57,7 @@ export function parseCourseHeader(
     if (suffix && text.endsWith(suffix)) text = text.slice(0, text.length - suffix.length).trim();
   }
   const m = /^([A-Za-z]{2,4}\d{3,4}[PZ]?)\s*-\s*(.+)$/.exec(text);
-  if (m) return { code: m[1]!.toUpperCase(), name: m[2]!.trim() };
-  // Fallback: the anchor's title attribute holds the plain course name.
-  const title = anchor.getAttribute('title');
+  if (m) return { code: m[1]!.toUpperCase(), name: title || m[2]!.trim() };
   if (title) {
     return { code: text.split(/\s+/)[0]!.toUpperCase(), name: title };
   }

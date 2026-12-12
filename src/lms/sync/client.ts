@@ -37,7 +37,16 @@ import { SignInRequiredError } from './fetcher';
 const STATE_KEY = 'syncState';
 
 let runInFlight = false;
+let runStartedAt = 0;
 let initialized = false;
+
+/** Longer than any real run: a tab never refuses new syncs forever. */
+const RUN_MAX_MS = 10 * 60_000;
+
+/** True while the engine of this tab is inside a run that can still report. */
+function runIsLive(): boolean {
+  return runInFlight && Date.now() - runStartedAt < RUN_MAX_MS;
+}
 
 /**
  * The persisted sync state, the single source of truth every sync button
@@ -62,9 +71,19 @@ export function onStoredSyncState(listener: (state: SyncState) => void): () => v
   return () => browser.storage.onChanged.removeListener(onChanged);
 }
 
+const TELL_TIMEOUT_MS = 5_000;
+
+/**
+ * Send a progress/result message. Bounded: a background that never answers
+ * must not keep this tab waiting (it used to wait on the final message
+ * before accepting another run, so one stuck reply refused every later sync).
+ */
 async function tell(raw: unknown): Promise<void> {
   try {
-    await browser.runtime.sendMessage(raw);
+    await Promise.race([
+      browser.runtime.sendMessage(raw),
+      new Promise<void>((resolve) => setTimeout(resolve, TELL_TIMEOUT_MS)),
+    ]);
   } catch {
     // Background asleep or restarting: progress is best-effort.
   }
@@ -75,10 +94,11 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
   // -- sync run --
   const run = SyncRunCommandSchema.safeParse(raw);
   if (run.success) {
-    if (runInFlight) {
-      return Promise.resolve({ accepted: false, reason: 'a sync is already running in this tab' });
+    if (runIsLive()) {
+      return Promise.resolve({ accepted: false, reason: 'a sync is already running in this LMS tab' });
     }
     runInFlight = true;
+    runStartedAt = Date.now();
     void runSync({
       runId: run.data.runId,
       delayMs: run.data.delayMs,
@@ -92,7 +112,7 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
         void tell(msg);
       },
     })
-      .then(async (result) => {
+      .then((result) => {
         const msg = SyncFinishedMessageSchema.parse({
           type: SYNC_FINISHED,
           runId: run.data.runId,
@@ -101,7 +121,7 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
           courses: result.courses,
           message: result.message,
         });
-        await tell(msg);
+        void tell(msg);
       })
       .catch((err) => {
         const msg = SyncFinishedMessageSchema.safeParse({
@@ -122,7 +142,7 @@ function handleCommand(raw: unknown): Promise<unknown> | undefined {
 
   // -- liveness ping --
   if (SyncPingCommandSchema.safeParse(raw).success) {
-    return Promise.resolve({ running: runInFlight } satisfies PingReply);
+    return Promise.resolve({ running: runIsLive() } satisfies PingReply);
   }
 
   // -- lectures fetch --

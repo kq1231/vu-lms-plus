@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { parseHtml } from '../dom';
-import { parseHome, postbackNameFromHref } from './home';
+import { parseCourseHeader, parseHome, postbackNameFromHref } from './home';
 import { pageKind } from './detect';
 
 const load = (fixture: string) =>
@@ -27,6 +27,16 @@ describe('parseHome (fixture 04, 8 courses)', () => {
     expect(cs101.credits).toBe(3);
     expect(cs101.instructor).toBe('Dr. M. Tanvir Afzal');
     expect(cs101.currentLessonNo).toBe(44);
+  });
+
+  it('prefers the full name from the title over LMS-truncated text', () => {
+    const doc = parseHtml(
+      '<a id="MainContent_gvCourseList_ibtnCourseHome_0" title="Introduction to Programming (Practical)" href="javascript:;">CS201P - Introduction to Programming ...</a>',
+    );
+    expect(parseCourseHeader(doc, 0, doc.getElementById('MainContent_gvCourseList_ibtnCourseHome_0')!)).toEqual({
+      code: 'CS201P',
+      name: 'Introduction to Programming (Practical)',
+    });
   });
 
   it('reports the quirky announcements postback name (ibtnnnouncements_11)', () => {

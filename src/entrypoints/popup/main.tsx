@@ -25,9 +25,8 @@ function Popup() {
   const due = items ? countDueWithin24h(items, new Date()) : null;
   return (
     <div className="flex w-80 flex-col gap-4 bg-background p-4 text-foreground">
-      <div className="flex items-baseline justify-between">
+      <div>
         <span className="font-heading text-sm font-semibold">VU LMS Plus</span>
-        <span className="text-muted-foreground text-xs">Urgent</span>
       </div>
       <div className="flex items-center gap-3">
         <div

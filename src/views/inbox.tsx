@@ -12,10 +12,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatPosted } from '@/components/items/ItemCard';
+import { FilterChips } from '@/components/items/FilterChips';
 import type { Announcement, Importance } from '@/core/schemas';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import { openLmsPage } from '@/hooks/useOpenInLms';
 import { setAiLiveOpen, useAiActions, useAiRun } from '@/hooks/useAiRun';
+import { useItemFilters } from '@/hooks/useItemFilters';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { listAnnouncements } from '@/data/repos';
 
@@ -43,10 +45,13 @@ export function InboxView() {
   const data = useDashboardData();
   const announcements = useLiveQuery(listAnnouncements);
   const run = useAiRun();
+  const filters = useItemFilters('inbox');
   const actions = useAiActions();
   if (!data || !announcements) return <ViewLoading label="Loading inbox" />;
 
-  const list = sortAnnouncements(announcements);
+  const list = sortAnnouncements(
+    announcements.filter((a) => filters.courses.length === 0 || filters.courses.includes(a.courseCode)),
+  );
   const newCount = list.filter((a) => a.state === 'new' || a.state === 'failed').length;
   const failedCount = list.filter((a) => a.state === 'failed').length;
   const summary = runSummary(run.state);
@@ -91,6 +96,7 @@ export function InboxView() {
         </p>
       ) : null}
 
+      <FilterChips page="inbox" rows={['course']} courses={data.courses} />
       {list.length === 0 ? (
         <ViewEmpty
           icon={CircleAlertIcon}

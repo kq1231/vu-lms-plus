@@ -137,5 +137,5 @@ Scope changed to a personal MVP (no publishing). Done and verified on fixtures:
     Fixed a bug found on the way: every AI run after the first was refused as "already running".
   - "Today" is now "Dashboard": urgent (due within 24 h or overdue), important announcements (AI `high`, last 14 days), coming up, recently closed. `/today` redirects.
   - Course names on the Courses cards are no longer clamped.
-  - Tests: 156 unit + 18 browser. Still not verified live: the streamed AI call against a real provider (covered against a fake SSE stream only).
+  - Tests: 159 unit + 18 browser. Still not verified live: the streamed AI call against a real provider (covered against a fake SSE stream only).
 - Not verified live: sync against the real LMS with this build, Open in LMS on the real site, the AI call with a real key.

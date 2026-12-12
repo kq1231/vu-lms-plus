@@ -7,7 +7,7 @@ import { ExternalLinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { urgencyFor } from '@/core/categorize/buckets';
+import { hasStarted, urgencyFor } from '@/core/categorize/buckets';
 import { parseIsoLocal } from '@/core/dates';
 import type { Course, Item, ItemType } from '@/core/schemas';
 import { useOpenInLms } from '@/hooks/useOpenInLms';
@@ -53,6 +53,8 @@ export function ItemCard({ item, course }: ItemCardProps) {
   const openInLms = useOpenInLms();
   const urgent = isUrgent(item, new Date());
   const lastChange = item.dateHistory.at(-1);
+  // Not open on the LMS yet: say so, with the day it opens.
+  const notStarted = item.status === 'todo' && !hasStarted(item, new Date());
   return (
     <Card className={cn('gap-3 py-3', urgent && 'border-destructive')}>
       <CardContent className="flex flex-col gap-2 px-4">
@@ -60,6 +62,7 @@ export function ItemCard({ item, course }: ItemCardProps) {
           <Badge variant={urgent ? 'destructive' : item.status === 'todo' ? 'secondary' : 'outline'}>
             {TYPE_LABEL[item.type]}
           </Badge>
+          {notStarted ? <Badge variant="outline">Opens {formatDue(item.startDate!)}</Badge> : null}
           {course ? (
             <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
               <span
@@ -76,7 +79,7 @@ export function ItemCard({ item, course }: ItemCardProps) {
             {formatDue(item.dueDate)}
           </span>
         </div>
-        <p className="text-sm leading-snug break-words">{item.title}</p>
+        <p className="font-heading text-sm leading-snug font-medium break-words">{item.title}</p>
         {(item.marks !== undefined || item.result !== undefined || item.status !== 'todo') && (
           <p className="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
             {item.status === 'submitted' ? <span>Submitted</span> : null}
