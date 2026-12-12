@@ -29,7 +29,7 @@ export function TypeBox({
   for (const item of items) counts[outcomeOf(item, now)] += 1;
 
   return (
-    <Card className="flex h-full min-h-0 flex-col gap-3">
+    <Card className="flex h-full min-h-0 flex-col gap-3 pb-0">
       <CardHeader className="pb-0">
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon className="size-4" aria-hidden />
@@ -45,7 +45,8 @@ export function TypeBox({
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">
-          <div className="flex flex-col gap-2 pr-2">
+          {/* The gap below the list scrolls with it, so the box has no dead strip at the bottom. */}
+          <div className="flex flex-col gap-2 pr-2 pb-6">
             {sorted.length === 0 ? (
               <p className="text-muted-foreground text-sm">Nothing of this kind right now.</p>
             ) : (

@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 const UPCOMING_MAX = 5;
 
 /** Height of the three type boxes; the Coming up panel stretches to end level with them. */
-const BOX_HEIGHT = 'h-72';
+const BOX_HEIGHT = 'h-96';
 
 /**
  * An element's top and bottom edges (page coordinates), kept up to date as it
@@ -68,7 +68,7 @@ function Panel({ icon: Icon, title, count, children, action, style }: {
 }) {
   const list = <div className="flex flex-col gap-2">{children}</div>;
   return (
-    <Card className="gap-3" style={style}>
+    <Card className={cn('gap-3', style && 'pb-0')} style={style}>
       <CardHeader className="pb-0">
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon className="size-4" aria-hidden />
@@ -80,7 +80,8 @@ function Panel({ icon: Icon, title, count, children, action, style }: {
       {style ? (
         <CardContent className="flex min-h-0 flex-1 flex-col">
           <ScrollArea className="min-h-0 flex-1">
-            <div className="pr-2">{list}</div>
+            {/* The gap below the list scrolls with it, so the box has no dead strip at the bottom. */}
+            <div className="pr-2 pb-6">{list}</div>
           </ScrollArea>
         </CardContent>
       ) : (
